@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5C45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Nhân vật ảnh thật</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Trang cho thầy cô: chọn ảnh chân dung, chạm để đánh dấu mắt và khóe miệng, xem thử nhân vật nói, rồi lưu. */
+:root{
+  --bg:#F3F6F2; --surface:#FFFFFF; --ink:#16302A; --muted:#55706A; --line:#D6E0DA;
+  --board:#1F5C45; --board-ink:#F4F8F2; --chalk:#E8B931; --chalk-ink:#2A2206; --soft:#E7F0EA;
+  --ok:#2A8553; --ok-soft:#DDF1E5; --bad:#B9443A; --bad-soft:#F8E1DE;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#0E1D18; --surface:#16291F; --ink:#E6EFE9; --muted:#9DB5AB; --line:#2A4238;
+  --board:#1B4A38; --board-ink:#EEF5EF; --chalk:#F0C849; --chalk-ink:#241C02; --soft:#1C3329;
+  --ok:#5DC48A; --ok-soft:#183427; --bad:#EE7D70; --bad-soft:#3A1E1B; }}
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0E1D18; --surface:#16291F; --ink:#E6EFE9; --muted:#9DB5AB; --line:#2A4238;
+  --board:#1B4A38; --board-ink:#EEF5EF; --chalk:#F0C849; --chalk-ink:#241C02; --soft:#1C3329;
+  --ok:#5DC48A; --ok-soft:#183427; --bad:#EE7D70; --bad-soft:#3A1E1B; }
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;padding:0 16px 48px}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.homebar{display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}
+.homebar a{font:600 14px "Be Vietnam Pro",system-ui,sans-serif;color:inherit;text-decoration:none;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+header{background:var(--board);color:var(--board-ink);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px}
+h1{font:800 30px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
+header p{margin:0;font-size:15px;opacity:.94}
+h2{font:700 21px/1.2 "Baloo 2",sans-serif;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.small{font-size:14px}.muted{color:var(--muted)}
+p{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,.btn,.chip{font:600 15px "Be Vietnam Pro",sans-serif;border-radius:12px;padding:11px 14px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--board);color:var(--board-ink);border-color:var(--board)}
+.btn.main{background:var(--chalk);color:var(--chalk-ink);border-color:var(--chalk)}
+.btn.green{background:var(--ok);color:#fff;border-color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick{position:relative;border-radius:12px;overflow:hidden;background:#222;touch-action:manipulation;cursor:crosshair;line-height:0}
+.pick img{width:100%;display:block;user-select:none;-webkit-user-drag:none}
+.dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);pointer-events:none}
+.dot b{position:absolute;left:18px;top:-14px;font:700 12px/1.2 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;padding:7px 10px}
+.chip[aria-pressed="true"]{border-color:var(--chalk);background:var(--chalk);color:var(--chalk-ink)}
+.chip.done::after{content:" ✓"}
+.ask{font-weight:600;background:var(--soft);border-radius:10px;padding:10px 12px}
+.preview{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:start}
+.tile{aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:#2a2a2a;position:relative}
+.tile canvas{width:100%;height:100%;display:block}
+textarea{width:100%;font:14px/1.5 "Be Vietnam Pro",sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);min-height:110px}
+input[type=range]{width:100%}
+.msg{border-radius:10px;padding:10px 12px;font-size:14px}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}
+.msg.bad{background:var(--bad-soft);color:var(--bad)}
+ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+label.sw{display:flex;gap:10px;align-items:center;font-size:15px}
+@media (max-width:520px){.preview{grid-template-columns:1fr}.tile{max-width:240px;width:100%;margin:0 auto}}
+</style>
+</head>
+<body>
+<nav class="homebar"><a href="index.html">← Trang chủ</a><a href="hoc-moi-ngay.html#thay-co">Dành cho thầy cô</a></nav>
+<div class="wrap">
+<header>
+  <h1>Nhân vật ảnh thật</h1>
+  <p>Thay hình vẽ Tân và thầy cô trong các bài Trò chuyện bằng một tấm ảnh chân dung biết nói: miệng mở theo từng âm, mắt chớp, đầu khẽ cử động. Mọi thứ chạy trên điện thoại, không gửi ảnh đi đâu, không tốn phí.</p>
+</header>
+
+<section class="card">
+  <h2>1. Chọn nhân vật</h2>
+  <div class="seg" role="group" aria-label="Nhân vật">
+    <button id="r-ban" aria-pressed="true">Tân (bạn cùng lớp)</button>
+    <button id="r-thay" aria-pressed="false">Thầy cô giáo</button>
+  </div>
+  <p class="small muted" id="cur"></p>
+</section>
+
+<section class="card">
+  <h2>2. Chọn ảnh chân dung</h2>
+  <p class="small">Ảnh tốt nhất: <b>nhìn thẳng, miệng khép, thấy rõ hai mắt</b>, ánh sáng đều, mặt chiếm khoảng một nửa ảnh, ảnh dọc.</p>
+  <p class="small"><b>Ảnh lấy ở đâu?</b> Dùng ảnh một thầy cô hoặc học sinh <b>đã đồng ý</b> (với học sinh cần phụ huynh đồng ý), hoặc nhờ AI tạo ảnh một người không có thật. Không dùng ảnh người nổi tiếng. Thầy cô cũng có thể gửi ảnh cho người làm app để làm giúp.</p>
+  <details class="small"><summary><b>Câu lệnh để nhờ Gemini hoặc ChatGPT vẽ ảnh (miễn phí)</b></summary>
+    <p style="margin:8px 0">Mở gemini.google.com, dán câu dưới đây, rồi lưu ảnh về máy:</p>
+    <textarea id="prompt" readonly></textarea>
+    <div class="row" style="margin-top:6px"><button class="chip" id="cp">📋 Chép câu lệnh</button><span class="small muted" id="cpok"></span></div>
+  </details>
+  <div class="row"><label class="btn main" for="file" style="display:inline-block">📷 Chọn ảnh từ máy</label><input type="file" id="file" accept="image/*" hidden></div>
+</section>
+
+<section class="card" id="s3" hidden>
+  <h2>3. Chạm để đánh dấu mắt và miệng</h2>
+  <p class="ask" id="ask"></p>
+  <div class="chips" id="chips"></div>
+  <div class="pick" id="pick"><img id="img" alt="Ảnh vừa chọn"></div>
+  <p class="small muted">Đặt sai thì bấm vào tên điểm ở trên rồi chạm lại vào ảnh.</p>
+</section>
+
+<section class="card" id="s4" hidden>
+  <h2>4. Xem thử</h2>
+  <div class="preview">
+    <div class="tile"><canvas id="cv" role="img" aria-label="Xem thử nhân vật"></canvas></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn main" id="say">🔊 Nghe nhân vật nói thử</button>
+      <button class="btn" id="mouths">👄 Xem các dáng miệng</button>
+      <button class="btn" id="blk">😉 Chớp mắt</button>
+      <label class="small" for="zoom">Phóng to khuôn mặt</label>
+      <input type="range" id="zoom" min="30" max="80" value="50">
+      <p class="small muted">Miệng trông lệch thì quay lại bước 3 chỉnh lại hai khóe miệng.</p>
+    </div>
+  </div>
+  <div id="src" class="kh-src" hidden></div>
+</section>
+
+<section class="card" id="s5" hidden>
+  <h2>5. Lưu</h2>
+  <button class="btn green" id="save">✅ Dùng ảnh này trên máy này</button>
+  <button class="btn" id="dl">⬇️ Tải file cho cả trường (nhan-vat-anh.js)</button>
+  <div id="out"></div>
+  <ol class="small">
+    <li><b>Dùng trên máy này</b>: chỉ điện thoại hoặc máy tính đang mở trang này thấy ảnh. Hợp để thử trước.</li>
+    <li><b>Cho cả trường</b>: bấm tải file, rồi đưa file <b>nhan-vat-anh.js</b> lên GitHub (Add file → Upload files → Commit changes). Vài phút sau, học sinh mở app có mạng là thấy nhân vật mới.</li>
+    <li>File tải về có cả ảnh Tân và ảnh thầy cô (nếu đã làm cả hai). Làm xong cả hai rồi hãy tải.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Trên máy này</h2>
+  <label class="sw"><input type="checkbox" id="onoff"> Hiện nhân vật ảnh thật (tắt nếu máy chậm)</label>
+  <button class="btn" id="clr">🗑️ Xóa ảnh đã lưu trên máy này</button>
+  <p class="small muted" id="clrok"></p>
+</section>
+</div>
+
+<script src="khau-hinh.js"></script>
+<script src="anh-that.js"></script>
+<script>
+{
+const $ = id=>document.getElementById(id);
+const PROMPTS = {
+  ban: "Ảnh chân dung chân thực như ảnh chụp, một nam sinh Việt Nam 15 tuổi, người dân tộc Tây Nguyên, tóc ngắn đen, mặc áo sơ mi trắng đồng phục học sinh, nhìn thẳng vào ống kính, miệng khép tự nhiên, mỉm cười nhẹ, thấy rõ hai mắt, ánh sáng ban ngày dịu và đều, nền là lớp học mờ phía sau, ảnh dọc tỉ lệ 2:3, khuôn mặt chiếm khoảng một nửa khung hình.",
+  thay: "Ảnh chân dung chân thực như ảnh chụp, một thầy giáo Việt Nam khoảng 35 tuổi, mặc áo sơ mi xanh nhạt, nhìn thẳng vào ống kính, miệng khép tự nhiên, nét mặt thân thiện, thấy rõ hai mắt, ánh sáng ban ngày dịu và đều, nền là bảng xanh lớp học mờ phía sau, ảnh dọc tỉ lệ 2:3, khuôn mặt chiếm khoảng một nửa khung hình."
+};
+const PTS = [["le","Mắt bên trái ảnh","Chạm vào giữa con mắt ở BÊN TRÁI ảnh."],["re","Mắt bên phải ảnh","Chạm vào giữa con mắt ở BÊN PHẢI ảnh."],
+  ["ml","Khóe miệng trái","Chạm vào khóe miệng ở BÊN TRÁI ảnh (chỗ hai môi gặp nhau)."],["mr","Khóe miệng phải","Chạm vào khóe miệng ở BÊN PHẢI ảnh."]];
+let role = "ban", src = "", pts = {}, cur = 0, pup = null, zoom = .5;
+const NAMES = {ban:"Tân", thay:"thầy cô"};
+
+function showCur(){
+  const L = AnhThat.localCfg()[role], S = (window.ANH_THAT || {})[role];
+  $("cur").textContent = L ? `Máy này đang dùng ảnh riêng cho ${NAMES[role]}.` : S ? `Cả trường đang dùng ảnh ${NAMES[role]} trong file nhan-vat-anh.js.` : `Chưa có ảnh cho ${NAMES[role]}: app đang dùng hình vẽ.`;
+  $("prompt").value = PROMPTS[role];
+}
+function setRole(r){
+  role = r; ["ban","thay"].forEach(k=>$("r-"+k).setAttribute("aria-pressed", k === r));
+  const c = AnhThat.cfgFor(r);
+  if(c){ src = c.src; pts = {le:c.le, re:c.re, ml:c.ml, mr:c.mr}; zoom = c.zoom || .5; $("zoom").value = Math.round(zoom*100); showPick(); }
+  else { src = ""; pts = {}; ["s3","s4","s5"].forEach(id=>$(id).hidden = true); }
+  showCur();
+}
+$("r-ban").onclick = ()=>setRole("ban"); $("r-thay").onclick = ()=>setRole("thay");
+$("cp").onclick = ()=>{ try{ navigator.clipboard.writeText($("prompt").value).then(()=>$("cpok").textContent = "Đã chép."); }catch(e){ $("prompt").select(); } };
+
+/* Thu nhỏ ảnh còn tối đa 640 điểm ảnh để nhẹ máy (khoảng 60 đến 100 KB) */
+$("file").onchange = e=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = ()=>{
+    const k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    src = c.toDataURL("image/jpeg", .85); URL.revokeObjectURL(url);
+    pts = {}; cur = 0; showPick();
+  };
+  im.onerror = ()=>alertBox("Không mở được ảnh này. Thầy cô thử ảnh JPG hoặc PNG khác.");
+  im.src = url;
+};
+function alertBox(t, ok){ $("out").innerHTML = `<p class="msg ${ok ? "ok" : "bad"}">${t}</p>`; $("s5").hidden = false; }
+function showPick(){
+  $("s3").hidden = false; $("img").src = src;
+  if(cur >= PTS.length || pts[PTS[cur][0]]) cur = PTS.findIndex(p=>!pts[p[0]]);
+  if(cur < 0) cur = PTS.length;
+  drawDots();
+}
+function drawDots(){
+  $("chips").innerHTML = PTS.map((p,i)=>`<button class="chip${pts[p[0]] ? " done" : ""}" data-i="${i}" aria-pressed="${i === cur}">${i+1}. ${p[1]}</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick = ()=>{ cur = +b.dataset.i; drawDots(); });
+  $("ask").textContent = cur < PTS.length ? PTS[cur][2] : "Xong rồi. Xem thử ở bước 4 bên dưới.";
+  $("pick").querySelectorAll(".dot").forEach(d=>d.remove());
+  PTS.forEach((p,i)=>{ const v = pts[p[0]]; if(!v) return;
+    const d = document.createElement("span"); d.className = "dot"; d.style.left = (v[0]*100) + "%"; d.style.top = (v[1]*100) + "%";
+    d.innerHTML = `<b>${i+1}</b>`; $("pick").appendChild(d); });
+  const all = PTS.every(p=>pts[p[0]]);
+  $("s4").hidden = !all; $("s5").hidden = !all;
+  if(all) startPreview();
+}
+$("pick").addEventListener("click", e=>{
+  if(cur >= PTS.length) return;
+  const r = $("img").getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if(x < 0 || x > 1 || y < 0 || y > 1) return;
+  pts[PTS[cur][0]] = [+x.toFixed(4), +y.toFixed(4)];
+  // tự sắp lại cho đúng trái, phải nếu chạm ngược
+  if(pts.le && pts.re && pts.le[0] > pts.re[0]) [pts.le, pts.re] = [pts.re, pts.le];
+  if(pts.ml && pts.mr && pts.ml[0] > pts.mr[0]) [pts.ml, pts.mr] = [pts.mr, pts.ml];
+  cur = PTS.findIndex(p=>!pts[p[0]]); if(cur < 0) cur = PTS.length;
+  drawDots();
+});
+const cfgNow = ()=>({src, le:pts.le, re:pts.re, ml:pts.ml, mr:pts.mr, zoom});
+function startPreview(){
+  if(pup) pup.stop();
+  pup = new AnhThat.Puppet($("cv"), cfgNow(), ()=>$("src"));
+}
+$("zoom").oninput = ()=>{ zoom = $("zoom").value / 100; if(pup){ pup.cfg.zoom = zoom; } };
+$("blk").onclick = ()=>pup && pup.blink();
+$("mouths").onclick = ()=>{
+  const el = $("src"), seq = ["A","E","O","U","FV","TH","MBP","L","S","X"]; let i = 0;
+  el.classList.add("kh-on");
+  const tick = ()=>{ el.setAttribute("data-kh", seq[i]); i++; if(i < seq.length) setTimeout(tick, 450); else setTimeout(()=>{ el.classList.remove("kh-on"); el.removeAttribute("data-kh"); }, 450); };
+  tick();
+};
+$("say").onclick = ()=>{
+  const text = role === "thay" ? "Good morning, class. Today we are going to talk about our school." : "Hello! My name is Tan. Nice to meet you. What's your name?";
+  const el = $("src"), ss = window.speechSynthesis;
+  const id = window.KhauHinh ? KhauHinh.start(el, text, "en", .85) : 0;
+  if(!ss){ setTimeout(()=>KhauHinh.stop(id), 4000); return; }
+  ss.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = .85; u.pitch = role === "thay" ? .8 : 1.1;
+  u.onend = u.onerror = ()=>KhauHinh.stop(id);
+  ss.speak(u);
+};
+$("save").onclick = ()=>{
+  AnhThat.saveLocal(role, cfgNow());
+  if(!AnhThat.localCfg()[role]){ alertBox("Máy không lưu được (có thể hết chỗ hoặc đang ở chế độ ẩn danh). Thầy cô vẫn có thể bấm Tải file cho cả trường."); return; }
+  AnhThat.setOff(false); $("onoff").checked = true;
+  alertBox(`Đã lưu. Mở một bài Trò chuyện để thấy ${NAMES[role]} bằng ảnh thật.`, true); showCur();
+};
+$("dl").onclick = ()=>{
+  const all = Object.assign({}, window.ANH_THAT || {}, AnhThat.localCfg());
+  if(PTS.every(p=>pts[p[0]]) && src) all[role] = cfgNow();
+  const body = "/* Ảnh nhân vật dùng chung cho cả trường. Tạo bằng trang cai-anh-that.html ngày " + new Date().toLocaleDateString("vi-VN") + ". */\nwindow.ANH_THAT = " + JSON.stringify(all) + ";\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], {type:"text/javascript"})); a.download = "nhan-vat-anh.js";
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  const has = Object.keys(all).map(k=>NAMES[k]).join(" và ");
+  alertBox(`Đã tạo file nhan-vat-anh.js (có ảnh ${has}). Nếu không thấy file tải về, thầy cô mở trang này bằng Chrome hoặc máy tính rồi bấm lại.`, true);
+};
+let offNow = false; try{ offNow = localStorage.getItem("anh-that-tat") === "1"; }catch(e){}
+$("onoff").checked = !offNow;
+$("onoff").onchange = ()=>AnhThat.setOff(!$("onoff").checked);
+$("clr").onclick = ()=>{ AnhThat.saveLocal("ban", null); AnhThat.saveLocal("thay", null); $("clrok").textContent = "Đã xóa ảnh riêng trên máy này."; setRole(role); };
+let waited = 0;
+(function wait(){ if(typeof window.ANH_THAT !== "undefined" || waited > 3000) setRole("ban"); else { waited += 100; setTimeout(wait, 100); } })();
+}
+</script>
+</body>
+</html>

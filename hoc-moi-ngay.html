@@ -310,6 +310,7 @@ input[type=date]{font:inherit;color:var(--ink);background:var(--surface);border:
 <script src="phat-am.js"></script>
 <script src="tra-tu.js"></script>
 <script src="khau-hinh.js"></script>
+<script src="anh-that.js"></script>
 <script>
 "use strict";
 /* ================= Lưu trữ trên máy (không cần tài khoản) ================= */
@@ -765,7 +766,7 @@ VIEWS["hom-nay"] = ()=>{
 };
 
 /* ---------- Tải bài về máy ---------- */
-const CORE = ["index.html","hoc-moi-ngay.html","du-lieu-bai.js","noi-dung-them.js","tra-tu.js","tu-dien.js","cau-vi.js","phat-am.js","phat-am-du-lieu.js","dt-them.js","khau-hinh.js","nhap-vai-gia-lai.html","the-tra-loi.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const CORE = ["index.html","hoc-moi-ngay.html","du-lieu-bai.js","noi-dung-them.js","tra-tu.js","tu-dien.js","cau-vi.js","phat-am.js","phat-am-du-lieu.js","dt-them.js","khau-hinh.js","anh-that.js","nhan-vat-anh.js","nhap-vai-gia-lai.html","the-tra-loi.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 function weekFiles(curU){
   const f = CORE.slice();
   if(curU) curU.links.forEach(l=>f.push(l[0]));
@@ -1761,6 +1762,9 @@ VIEWS["thay-co"] = ()=>{
       <label class="small" for="wl">Danh sách từ</label><textarea id="wl" style="min-height:150px" placeholder="gong = cồng chiêng = We play the gongs at the festival. = Chúng em đánh cồng chiêng ở lễ hội.&#10;communal house = nhà rông&#10;rice wine = rượu cần"></textarea>
       <button class="btn big green" id="wmake">Tạo đường link bộ từ</button>
       <div id="wout"></div></section>
+    <section class="card"><h3>📷 Nhân vật ảnh thật</h3>
+      <p class="small muted">Thay hình vẽ Tân và thầy cô trong các bài Trò chuyện bằng ảnh chân dung biết nói (miệng mở theo từng âm, mắt chớp). Miễn phí, chạy ngay trên điện thoại.</p>
+      <a class="btn big" href="cai-anh-that.html" style="text-align:center;text-decoration:none">Cài ảnh nhân vật</a></section>
     <section class="card"><h3>Học sinh nhận bài thế nào?</h3>
       <ol class="small" style="margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
         <li>Thầy cô bấm “Gửi qua Telegram” (hoặc “Gửi qua Zalo”) và chọn nhóm lớp.</li>

@@ -1,5 +1,5 @@
 // Lưu bài học vào máy để học khi mất mạng. Khi sửa bài, tăng số phiên bản.
-const VERSION = "v-telegram-20261122";
+const VERSION = "v-anh-that-20261130";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "hoc-moi-ngay.html",
   "the-tra-loi.html",
@@ -14,6 +14,9 @@ const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon
   "nhap-vai-gia-lai.html",
   "dt-them.js",
   "khau-hinh.js",
+  "anh-that.js",
+  "nhan-vat-anh.js",
+  "cai-anh-that.html",
   "phat-am-du-lieu.js",
   "phat-am.js",
   "bai-1-truong-moi.html",

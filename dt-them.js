@@ -27,6 +27,8 @@ if(!window.KhauHinh){
   const sc = document.createElement("script"); sc.src = "khau-hinh.js"; sc.onload = installMouth;
   document.head.appendChild(sc);
 }else installMouth();
+/* Nhân vật ảnh thật (anh-that.js): nếu thầy cô đã cài ảnh thì thay hình vẽ bằng ảnh biết nói */
+if(!window.AnhThat){ const sa = document.createElement("script"); sa.src = "anh-that.js"; document.head.appendChild(sa); }
 window.speak = function(text, who, act, done, lang){
   let id = 0;
   if(who === "char" && window.KhauHinh){
