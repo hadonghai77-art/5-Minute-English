@@ -1,5 +1,5 @@
 // Lưu bài học vào máy để học khi mất mạng. Khi sửa bài, tăng số phiên bản.
-const VERSION = "v-anh-that-20261130";
+const VERSION = "v-trinh-do-7-ngay-20261217";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "hoc-moi-ngay.html",
   "the-tra-loi.html",
@@ -11,6 +11,7 @@ const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon
   "cau-hoi-mo.js",
   "tan-cham.js",
   "noi-tu-do.html",
+  "trinh-do-7-ngay.html",
   "nhap-vai-gia-lai.html",
   "dt-them.js",
   "khau-hinh.js",

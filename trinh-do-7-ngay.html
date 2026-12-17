@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5C45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Trình độ thật và kế hoạch 7 ngày</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Một cột vừa điện thoại. 1) 5 câu hỏi nói/gõ từ dễ đến khó, Tân chấm trong máy.
+   2) Trình độ ước tính + 3 điểm yếu khi nói. 3) Kế hoạch 7 ngày x 30 phút chỉ xoay quanh 3 điểm yếu đó.
+   4) Ngày 7 làm đề B để so sánh. Lưu trong hmn-v1 (khóa td7). */
+:root{
+  --bg:#F3F6F2; --surface:#FFFFFF; --ink:#16302A; --muted:#55706A; --line:#D6E0DA;
+  --board:#1F5C45; --board-ink:#F4F8F2; --chalk:#E8B931; --chalk-ink:#2A2206; --soft:#E7F0EA;
+  --ok:#2A8553; --ok-soft:#DDF1E5; --warn:#9A6A00; --warn-soft:#FCEFC9; --bad:#B9443A; --bad-soft:#F8E1DE;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0E1D18; --surface:#16291F; --ink:#E6EFE9; --muted:#9DB5AB; --line:#2A4238;
+  --board:#1B4A38; --board-ink:#EEF5EF; --chalk:#F0C849; --chalk-ink:#241C02; --soft:#1C3329;
+  --ok:#5DC48A; --ok-soft:#183427; --warn:#F2C35A; --warn-soft:#3A3220; --bad:#EE7D70; --bad-soft:#3A1E1B; }}
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#0E1D18; --surface:#16291F; --ink:#E6EFE9; --muted:#9DB5AB; --line:#2A4238;
+  --board:#1B4A38; --board-ink:#EEF5EF; --chalk:#F0C849; --chalk-ink:#241C02; --soft:#1C3329;
+  --ok:#5DC48A; --ok-soft:#183427; --warn:#F2C35A; --warn-soft:#3A3220; --bad:#EE7D70; --bad-soft:#3A1E1B; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;padding:0 16px 48px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.homebar{display:flex;gap:8px;padding-top:10px}
+.homebar a{font:600 14px "Be Vietnam Pro",system-ui,sans-serif;color:inherit;text-decoration:none;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+header{background:var(--board);color:var(--board-ink);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+h1{font:800 30px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
+h1 span{color:var(--chalk)}
+header p{margin:0;font-size:14px;opacity:.92}
+h2{font:700 22px/1.2 "Baloo 2",sans-serif;margin:0}
+h3{font:600 17px/1.3 "Be Vietnam Pro",sans-serif;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.small{font-size:14px}.muted{color:var(--muted)}
+.grades{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.grades button{font:600 15px "Be Vietnam Pro",sans-serif;border:0;background:none;color:var(--muted);padding:8px 0;border-radius:9px;cursor:pointer;min-height:42px}
+.grades button[aria-pressed="true"]{background:var(--board);color:var(--board-ink)}
+select{font:500 15px "Be Vietnam Pro",sans-serif;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px}
+.btn{font:600 15px "Be Vietnam Pro",sans-serif;border:0;background:var(--chalk);color:var(--chalk-ink);padding:11px 16px;border-radius:12px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.green{background:var(--board);color:var(--board-ink)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:focus-visible,.grades button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ai-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ai-pick .btn{flex-direction:column;gap:2px;padding:14px 8px;font-size:16px}
+.ai-pick .btn small{font-weight:500;font-size:12.5px;opacity:.85}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.safe{background:var(--warn-soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.safe b{display:block;margin-bottom:2px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.prompt{white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:12px;padding:12px;max-height:260px;overflow:auto;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,520px);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* trò chuyện */
+.stage{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start}
+.tan{width:76px;height:76px;border-radius:50%;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.tan svg{width:76px;height:76px}
+.tan .mo{display:none}.tan.talk .mo{display:inline}.tan.talk .ms{display:none}
+.bubble{background:var(--soft);border-radius:4px 16px 16px 16px;padding:12px 14px;min-height:60px}
+.bubble .q{font-weight:600;font-size:18px;line-height:1.4}
+.bubble .vi{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.prog{font-size:13px;color:var(--muted);font-weight:600}
+textarea{font:16px/1.5 "Be Vietnam Pro",sans-serif;width:100%;min-height:70px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+.mic{width:56px;height:56px;border-radius:50%;border:0;background:var(--board);color:var(--board-ink);font-size:24px;cursor:pointer;flex:none}
+.mic.on{background:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion: reduce){.mic.on{animation:none}}
+.answer{display:flex;gap:8px;align-items:flex-end}
+.answer textarea{flex:1}
+.fb{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.fb.ok{background:var(--ok-soft)}.fb.fixed,.fb.vi{background:var(--bad-soft)}.fb.short,.fb.off{background:var(--warn-soft)}
+.fb .said{font-size:14px;color:var(--muted)}
+.fb .note{font-size:15px}
+.fb .good{font-size:17px}
+.fb .good b{font-weight:700}
+.switches{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.switches label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.switches input{width:22px;height:22px;accent-color:var(--board)}
+.sum li{margin-bottom:8px}
+.one{background:var(--warn-soft);border-radius:12px;padding:12px 14px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+
+.lv{display:inline-block;font-size:12px;font-weight:700;background:var(--chalk);color:var(--chalk-ink);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:middle}
+.steps5{display:flex;gap:6px}.steps5 i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps5 i.on{background:var(--board)}.steps5 i.now{background:var(--chalk)}
+.big{font:800 26px/1.15 "Baloo 2",sans-serif;margin:0}
+.weak{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.weak h3 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--board);color:var(--board-ink);font-size:14px;margin-right:6px}
+.weak .ev{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px}
+.day{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.day > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-weight:600}
+.day > summary::-webkit-details-marker{display:none}
+.day > summary .dn{flex:none;width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font:800 17px "Baloo 2",sans-serif}
+.day.today > summary .dn{background:var(--chalk);color:var(--chalk-ink)}
+.day.done > summary .dn{background:var(--ok);color:#fff}
+.day > summary .tt{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.day > summary .tt small{font-weight:500;color:var(--muted);font-size:13px}
+.day .body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.blk{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.blk .hd{display:flex;gap:10px;align-items:flex-start}
+.blk .hd input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin-top:2px}
+.blk .hd b{display:block}
+.blk .min{font-size:12.5px;color:var(--muted);font-weight:600}
+.blk ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.blk li{display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.blk li .vi{display:block;color:var(--muted);font-size:13px}
+.sp{flex:none;border:0;background:var(--surface);border-radius:8px;min-width:34px;min-height:32px;cursor:pointer;font-size:15px}
+.chq{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.timer{font-weight:700;color:var(--warn)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}.cmp td,.cmp th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.cmp th:not(:first-child),.cmp td:not(:first-child){text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="homebar"><a href="index.html">← Trang chủ</a><a href="hoc-moi-ngay.html">🔥 Học mỗi ngày</a></nav>
+  <header>
+    <span class="eyebrow">Tiếng Anh 5 phút</span>
+    <h1>Trình độ thật <span>và 7 ngày tiến bộ</span></h1>
+    <p>Trả lời 5 câu hỏi tiếng Anh từ dễ đến khó. Tân tìm ra 3 điểm yếu khiến em thiếu tự tin khi nói, rồi lập kế hoạch 7 ngày, mỗi ngày 30 phút.</p>
+  </header>
+
+  <!-- Giới thiệu -->
+  <section class="card" id="vIntro">
+    <h2>🧭 Bắt đầu thế nào?</h2>
+    <ol class="steps small">
+      <li>Tân hỏi <b>5 câu</b>, từ dễ đến khó. Em bấm 🎤 để nói (hoặc gõ). Nói thật lòng, sai cũng không sao.</li>
+      <li>Câu nào chưa nói được, bấm <b>“Em chưa nói được câu này”</b>. Đừng tra từ điển, để Tân đo đúng trình độ thật.</li>
+      <li>Xong 5 câu, Tân cho biết <b>trình độ</b>, <b>3 điểm yếu chính</b> và <b>kế hoạch 7 ngày</b> chỉ tập trung sửa 3 điểm đó.</li>
+    </ol>
+    <p class="small muted">Mất khoảng 5 phút. Mọi thứ lưu trong điện thoại của em, không gửi đi đâu.</p>
+    <button class="btn green" id="startTest">Bắt đầu 5 câu hỏi</button>
+  </section>
+
+  <!-- Kiểm tra -->
+  <section class="card" id="vTest" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="testTitle">Câu hỏi</h2><span class="prog" id="prog"></span></div>
+    <div class="steps5" id="steps5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="stage">
+      <div class="tan" id="tan" aria-hidden="true">
+        <svg viewBox="20 18 120 120"><ellipse cx="80" cy="82" rx="44" ry="48" fill="#EDC19C"/><ellipse cx="36" cy="86" rx="7" ry="10" fill="#D9A47C"/><ellipse cx="124" cy="86" rx="7" ry="10" fill="#D9A47C"/>
+          <path d="M36 70 Q34 22 80 20 Q126 22 124 70 Q120 48 104 42 Q96 52 78 46 Q62 54 46 50 Q38 58 36 70 Z" fill="#2B1D16"/>
+          <g stroke="#2B1D16" stroke-width="3" stroke-linecap="round"><path d="M56 68 Q64 64 72 68"/><path d="M88 68 Q96 64 104 68"/></g>
+          <g fill="#1C1C1C"><ellipse cx="64" cy="84" rx="4.5" ry="5.5"/><ellipse cx="96" cy="84" rx="4.5" ry="5.5"/></g>
+          <g fill="#E8838A" opacity=".8"><ellipse cx="54" cy="100" rx="7" ry="4"/><ellipse cx="106" cy="100" rx="7" ry="4"/></g>
+          <path class="ms" d="M68 106 Q80 116 92 106" fill="none" stroke="#7A3B2E" stroke-width="3.5" stroke-linecap="round"/>
+          <g class="mo"><ellipse cx="80" cy="110" rx="10" ry="8" fill="#7A3B2E"/><ellipse cx="80" cy="114" rx="6" ry="3" fill="#E8838A"/></g></svg>
+
+      </div>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+    </div>
+    <div id="askArea">
+      <div class="answer">
+        <textarea id="ans" placeholder="Bấm 🎤 để nói, hoặc gõ câu trả lời tiếng Anh…" aria-label="Câu trả lời của em"></textarea>
+        <button class="mic" id="mic" aria-label="Bấm để nói">🎤</button>
+      </div>
+      <p class="small muted" id="micNote" style="margin:6px 0 0"></p>
+      <div class="row" style="margin-top:8px"><button class="btn green" id="send">Gửi cho Tân</button><button class="btn ghost" id="skip">Em chưa nói được câu này</button><button class="btn ghost" id="again">🔊 Nghe lại</button></div>
+    </div>
+    <div id="fb"></div>
+    <div class="row" id="nextRow" hidden><button class="btn green" id="next">Câu tiếp theo →</button></div>
+  </section>
+
+  <!-- Kết quả + kế hoạch -->
+  <section class="card" id="vResult" hidden></section>
+  <section class="card" id="vPlan" hidden></section>
+
+  <!-- AI -->
+  <section class="card" id="aiCard">
+    <h2>🤖 Gia sư AI 1 kèm 1</h2>
+    <p class="small">Muốn AI hỏi và lập kế hoạch như một gia sư thật? Bấm một nút: app <b>sao chép câu lệnh</b> của thầy và mở trang AI miễn phí. Nếu ô chat còn trống: <b>chạm giữ vào ô chat → Dán → Gửi</b>.</p>
+    <div class="ai-pick">
+      <button class="btn green" id="goGemini">✨ Gemini<small>cần tài khoản Google</small></button>
+      <button class="btn" id="goGpt">💬 ChatGPT<small>dùng được không cần đăng nhập</small></button>
+    </div>
+    <div class="safe"><b>⚠️ Trước khi dùng AI</b>
+      Phù hợp với học sinh lớp 10-12 và thầy cô. Cần tài khoản riêng và đủ tuổi theo quy định của Google/OpenAI (thường từ 13 tuổi; dưới 18 tuổi cần cha mẹ đồng ý). Không gõ họ tên đầy đủ, số điện thoại, địa chỉ hay mật khẩu vào AI. AI có thể sai: thấy lạ thì hỏi thầy cô.</div>
+    <details><summary>Xem câu lệnh gửi cho AI</summary>
+      <div class="prompt" id="promptBox"></div>
+      <button class="btn ghost" id="copyAgain">📋 Sao chép câu lệnh</button>
+    </details>
+  </section>
+
+  <footer>Tân chấm ngay trong điện thoại theo các lỗi người Việt hay gặp, không cần mạng và không gửi câu trả lời đi đâu. Kết quả là ước tính để em biết nên luyện gì trước; câu nào chưa chắc, em hỏi thầy cô.</footer>
+</div>
+
+<script src="tan-cham.js"></script>
+<script>
+(function(){
+"use strict";
+/* ---------- 5 câu kiểm tra (đề A lúc đầu, đề B để đo lại ở ngày 7), từ dễ đến khó ---------- */
+const TEST = {
+  A: [
+    {lv:"Dễ", type:"pres", q:"What do you usually do in the evening?", vi:"Buổi tối em thường làm gì?", k:["i","usually","watch","do","study","help","play","read","cook"], a:"I usually do my homework and help my mother in the evening.", min:4},
+    {lv:"Dễ", type:"pres", q:"Tell me about your best friend. What does he or she like?", vi:"Kể về bạn thân của em. Bạn ấy thích gì?", k:["he","she","friend","like","likes"], a:"My best friend is very kind. She likes reading books.", min:5, third:true},
+    {lv:"Vừa", type:"past", q:"What did you do last weekend?", vi:"Cuối tuần trước em đã làm gì?", k:["i","went","played","helped","visited","watched","stayed"], a:"Last weekend I went to the market and helped my parents.", min:5},
+    {lv:"Khó", type:"like", q:"What job do you want to do in the future? Why?", vi:"Sau này em muốn làm nghề gì? Vì sao?", k:["want","be","job","teacher","doctor","because","future","would"], a:"I want to be a teacher because I like helping children learn.", min:8, why:true},
+    {lv:"Khó nhất", type:"opin", q:"Should students use phones at school? Give two reasons.", vi:"Học sinh có nên dùng điện thoại ở trường không? Nêu hai lý do.", k:["phone","phones","should","yes","no","think","because"], a:"I think students should not use phones in class. First, they may play games. Second, they talk less with friends.", min:10, why:true}
+  ],
+  B: [
+    {lv:"Dễ", type:"pres", q:"What do you usually have for breakfast?", vi:"Bữa sáng em thường ăn gì?", k:["i","have","eat","rice","noodles","bread","usually","breakfast"], a:"I usually have rice and eggs for breakfast.", min:4},
+    {lv:"Dễ", type:"pres", q:"Tell me about someone in your family. What does he or she do every day?", vi:"Kể về một người trong gia đình em. Hằng ngày người đó làm gì?", k:["he","she","my","works","cooks","goes","does"], a:"My father is a farmer. He works on the coffee farm every day.", min:5, third:true},
+    {lv:"Vừa", type:"past", q:"What did you do on your last holiday?", vi:"Kỳ nghỉ vừa rồi em đã làm gì?", k:["i","went","visited","played","stayed","helped","had"], a:"On my last holiday I visited my grandparents and went fishing.", min:5},
+    {lv:"Khó", type:"like", q:"Where would you like to visit one day? Why?", vi:"Một ngày nào đó em muốn đến thăm nơi nào? Vì sao?", k:["would","like","visit","go","because","want"], a:"I would like to visit Ha Noi because I want to see the old streets.", min:8, why:true},
+    {lv:"Khó nhất", type:"opin", q:"Is it better to live in the city or in the countryside? Give two reasons.", vi:"Sống ở thành phố hay nông thôn tốt hơn? Nêu hai lý do.", k:["city","countryside","village","better","because","think"], a:"I think the countryside is better. First, the air is fresh. Second, life is quiet and people are friendly.", min:10, why:true}
+  ]
+};
+
+/* ---------- 7 điểm yếu hay gặp khi nói ---------- */
+const WEAK = {
+  "tu-roi": {ico:"🧱", ten:"Nói từ rời, chưa thành câu",
+    vi:"Em biết từ nhưng chưa ghép thành câu có chủ ngữ và động từ. Khi phải nói cả câu em bị khựng lại, nên ngại mở miệng.",
+    sua:"Mỗi ngày luyện vài khung câu cố định và luôn nói cả câu, không nói một từ."},
+  "dong-tu": {ico:"⚙️", ten:"Chia động từ và thì chưa vững",
+    vi:"Em hay quên thêm -s sau he/she, quên đổi sang quá khứ hoặc dùng sai will. Vì sợ sai nên em nói chậm và hay nghi ngờ câu của mình.",
+    sua:"Mỗi ngày luyện một mẫu động từ trong câu thật, nói đi nói lại cho thành phản xạ."},
+  "cut": {ico:"✂️", ten:"Trả lời cụt, chưa kéo dài được ý",
+    vi:"Câu trả lời chỉ có một ý rồi dừng. Cuộc nói chuyện tắt rất nhanh và em có cảm giác mình “không có gì để nói”.",
+    sua:"Tập công thức: Trả lời + Lý do (because) + Ví dụ, và nối ý bằng and, but, so, then."},
+  "dich": {ico:"🔁", ten:"Nghĩ bằng tiếng Việt rồi dịch từng chữ",
+    vi:"Em dịch từng chữ từ tiếng Việt (ví dụ “I very like”, “My village have”, “I am agree”). Dịch trong đầu làm em nói chậm và dễ sai trật tự câu.",
+    sua:"Học nguyên cụm câu tiếng Anh tự nhiên và tập nói ngay, không đi qua tiếng Việt."},
+  "phan-xa": {ico:"⏳", ten:"Phản xạ chậm, nghĩ lâu mới dám nói",
+    vi:"Em cần nhiều thời gian trước khi bắt đầu nói, hoặc bỏ qua câu khó. Khi nói chuyện thật, khoảng im lặng dài làm em càng mất tự tin.",
+    sua:"Tập câu “mua thời gian” (Well, let me think…) và trả lời trong vòng 8 giây."},
+  "von-tu": {ico:"📦", ten:"Ít cụm từ để diễn đạt ý",
+    vi:"Em dùng đi dùng lại vài từ quen hoặc bí từ giữa chừng. Học từ rời không giúp được vì khi nói cần cả cụm như “have breakfast”, “be good at”.",
+    sua:"Mỗi ngày học 4-5 cụm từ theo một chủ đề và dùng ngay trong câu của em."},
+  "phat-am": {ico:"🔊", ten:"Phát âm chưa rõ, người nghe khó hiểu",
+    vi:"Máy nghe nhầm nhiều câu của em, thường do nuốt âm cuối (s, t, d) hoặc sai trọng âm. Người nghe không hiểu thì em càng ngại nói.",
+    sua:"Mỗi ngày luyện một nhóm âm hay sai của người Việt và đọc to câu ngắn."}
+};
+
+/* ---------- Kế hoạch: mỗi điểm yếu có 7 ngày luyện, mỗi ngày khoảng 9 phút ----------
+   ex: câu mẫu [tiếng Anh, tiếng Việt]; go: link luyện thêm trong app; ch: thử thách nói cuối ngày.
+   ch.need: sentence | grammar | long | natural | fast | chunk | read */
+const THEME = ["Bản thân và một ngày của em","Gia đình và bạn bè","Trường lớp và môn học","Chuyện đã qua","Ước mơ và kế hoạch","Quê em Gia Lai","Tổng hợp và đo lại"];
+const PLAN = {
+"tu-roi":[
+ {t:"Khung câu “I + động từ + …”", s:"Nghe 🔊 và nhắc lại mỗi câu mẫu 3 lần. Sau đó thay giờ và hoạt động, tự nói 5 câu về một ngày của em. Luôn có “I” ở đầu câu.",
+  ex:[["I get up at six o'clock.","Tôi dậy lúc 6 giờ."],["I go to school by bike.","Tôi đi học bằng xe đạp."],["I do my homework in the evening.","Tôi làm bài tập vào buổi tối."]],
+  ch:{type:"pres", q:"What do you do in the morning?", vi:"Buổi sáng em làm gì?", k:["i","get","have","go","eat"], a:"I get up at six and I have breakfast.", need:"sentence"}},
+ {t:"Khung câu “He/She is … / He/She has …”", s:"Nhắc lại câu mẫu. Chọn 2 người trong gia đình, mỗi người nói 3 câu: là ai, trông thế nào, tính cách ra sao.",
+  ex:[["My mother is a farmer.","Mẹ tôi là nông dân."],["My brother is tall and funny.","Anh tôi cao và vui tính."],["My friend has long black hair.","Bạn tôi có mái tóc đen dài."]],
+  ch:{type:"pres", q:"Tell me about one person in your family.", vi:"Kể về một người trong gia đình em.", k:["my","he","she","is","has"], a:"My father is a farmer. He is very kind.", need:"sentence"}},
+ {t:"Khung câu “There is / There are …”", s:"Nhắc lại câu mẫu. Nhìn quanh lớp học (hoặc nhớ lại), nói 5 câu “There is/There are …”. Nói rõ cả câu, không chỉ đọc tên đồ vật.",
+  ex:[["There are thirty students in my class.","Lớp tôi có 30 học sinh."],["There is a big tree in the school yard.","Sân trường có một cây to."],["There are two English lessons on Monday.","Thứ Hai có hai tiết tiếng Anh."]],
+  ch:{type:"pres", q:"What is there in your classroom?", vi:"Trong lớp học của em có những gì?", k:["there","desk","board","table","chair","students","window"], a:"There are many desks and a big board in my classroom.", need:"sentence"}},
+ {t:"Khung câu “I went / I played / I helped …”", s:"Nhắc lại câu mẫu. Nghĩ về hôm qua và nói 5 câu bắt đầu bằng “Yesterday, I …”.",
+  ex:[["Last Sunday, I went to the market.","Chủ nhật vừa rồi tôi đi chợ."],["I helped my mother at home.","Tôi giúp mẹ ở nhà."],["I played football with my friends.","Tôi chơi bóng đá với các bạn."]],
+  ch:{type:"past", q:"What did you do yesterday?", vi:"Hôm qua em đã làm gì?", k:["i","went","played","helped","did","watched"], a:"Yesterday I helped my mother and played football.", need:"sentence"}},
+ {t:"Khung câu “I want to … / I would like to …”", s:"Nhắc lại câu mẫu. Nói 5 điều em muốn làm trong năm tới, mỗi điều là một câu đủ chủ ngữ và động từ.",
+  ex:[["I want to be a teacher.","Tôi muốn trở thành giáo viên."],["I would like to visit Ha Noi.","Tôi muốn đến thăm Hà Nội."],["I want to learn English well.","Tôi muốn học giỏi tiếng Anh."]],
+  ch:{type:"like", q:"What do you want to do next year?", vi:"Năm sau em muốn làm gì?", k:["i","want","would","like","to"], a:"I want to study harder and learn English well.", need:"sentence"}},
+ {t:"Khung câu “It is … / My village is …”", s:"Nhắc lại câu mẫu. Tả quê em bằng 5 câu: thời tiết, cảnh vật, người dân, món ăn, điều nổi tiếng.",
+  ex:[["It is cool in Pleiku in the evening.","Buổi tối ở Pleiku trời mát."],["My village is small but beautiful.","Làng tôi nhỏ nhưng đẹp."],["Gia Lai is famous for coffee.","Gia Lai nổi tiếng về cà phê."]],
+  ch:{type:"pres", q:"What is your hometown like?", vi:"Quê em như thế nào?", k:["it","is","village","hometown","small","big","beautiful"], a:"My village is small but very beautiful.", need:"sentence"}},
+ {t:"Nói liền 5 câu giới thiệu bản thân", s:"Dùng lại các khung câu cả tuần: I + động từ, There is/are, I went, I want to, It is. Nói liền 5 câu, không dừng giữa chừng. Không cần nói họ tên thật.",
+  ex:[["I am a student in grade eight.","Tôi là học sinh lớp 8."],["I live in a small village.","Tôi sống ở một ngôi làng nhỏ."],["I want to be a nurse.","Tôi muốn trở thành y tá."]],
+  ch:{type:"pres", q:"Can you tell me about yourself in three sentences?", vi:"Em hãy giới thiệu về mình trong ba câu.", k:["i","am","live","like","want"], a:"I am a student. I live in Vinh Thanh. I like playing football.", need:"sentence"}}
+],
+"dong-tu":[
+ {t:"Hiện tại đơn với I, you, we, they", s:"Nhắc lại câu mẫu. Nhớ: động từ giữ nguyên, KHÔNG thêm am/is/are trước động từ (không nói “I am go”). Nói 5 câu về thói quen, dùng usually, always, often.",
+  ex:[["I usually walk to school.","Tôi thường đi bộ đến trường."],["We always have lunch at school.","Chúng tôi luôn ăn trưa ở trường."],["They often play volleyball after class.","Họ thường chơi bóng chuyền sau giờ học."]],
+  ch:{type:"pres", q:"What do you usually do after school?", vi:"Sau giờ học em thường làm gì?", k:["i","usually","play","help","go","do","study"], a:"I usually play volleyball after school.", need:"grammar"}},
+ {t:"He / She + động từ thêm -s", s:"Nhắc lại câu mẫu, nhấn rõ âm -s ở cuối động từ. Nói 3 câu về bố, 3 câu về mẹ hoặc bạn thân: he works, she cooks, he goes.",
+  ex:[["My father works on the farm.","Bố tôi làm việc trên rẫy."],["She likes cooking.","Cô ấy thích nấu ăn."],["My best friend lives near my house.","Bạn thân tôi sống gần nhà tôi."]],
+  ch:{type:"pres", q:"What does your best friend like doing?", vi:"Bạn thân của em thích làm gì?", k:["he","she","likes","like","friend"], a:"She likes reading books.", need:"grammar", third:true}},
+ {t:"Phủ định và câu hỏi với do / does", s:"Nhắc lại câu mẫu. Nói 3 câu “I don't …” về môn học em không thích, rồi hỏi bạn 3 câu “Do you …? / Does he …?”.",
+  ex:[["I don't like maths very much.","Tôi không thích môn toán lắm."],["She doesn't eat meat.","Cô ấy không ăn thịt."],["Does he play football?","Cậu ấy có chơi bóng đá không?"]],
+  ch:{type:"pres", q:"Which subject don't you like? Why?", vi:"Em không thích môn nào? Vì sao?", k:["don't","do not","like","because"], a:"I don't like maths because it is difficult.", need:"grammar"}},
+ {t:"Quá khứ: went, had, saw, played, visited", s:"Nhắc lại câu mẫu. Đọc to danh sách: go → went, have → had, see → saw, eat → ate, buy → bought. Kể 5 câu về cuối tuần trước.",
+  ex:[["I went to my grandparents' house.","Tôi đã đến nhà ông bà."],["We had a big meal together.","Chúng tôi đã ăn một bữa lớn cùng nhau."],["I saw a lot of people at the market.","Tôi thấy rất nhiều người ở chợ."]],
+  ch:{type:"past", q:"What did you do last weekend?", vi:"Cuối tuần trước em đã làm gì?", k:["i","went","had","played","visited","helped","saw"], a:"I went to the market with my mother last weekend.", need:"grammar"}},
+ {t:"Tương lai: will / be going to", s:"Nhắc lại câu mẫu. Nói 5 câu về ngày mai và tuần sau: “I will …”, “I am going to …”.",
+  ex:[["I will help my parents tomorrow.","Ngày mai tôi sẽ giúp bố mẹ."],["I am going to visit my cousin next week.","Tuần sau tôi sẽ đi thăm anh họ."],["It will be sunny tomorrow.","Ngày mai trời sẽ nắng."]],
+  ch:{type:"fut", q:"What will you do this weekend?", vi:"Cuối tuần này em sẽ làm gì?", k:["i","will","going","visit","help","play"], a:"I will visit my grandparents this weekend.", need:"grammar"}},
+ {t:"Đang làm: am / is / are + V-ing", s:"Nhắc lại câu mẫu. Nhìn quanh nhà, nói 5 câu về việc mọi người đang làm lúc này. Nhớ có am/is/are trước V-ing.",
+  ex:[["My mother is cooking dinner now.","Mẹ tôi đang nấu bữa tối."],["The children are playing in the yard.","Bọn trẻ đang chơi ngoài sân."],["I am learning English with Tân.","Tôi đang học tiếng Anh với Tân."]],
+  ch:{type:"pres", q:"What are you doing right now?", vi:"Bây giờ em đang làm gì?", k:["i","am","learning","studying","doing","sitting","using"], a:"I am learning English on my phone.", need:"grammar"}},
+ {t:"Trộn 3 thì: hôm qua, hôm nay, ngày mai", s:"Nhắc lại câu mẫu. Nói 3 cặp câu: hôm qua em đã làm gì (went), hôm nay em đang làm gì (am doing), ngày mai em sẽ làm gì (will).",
+  ex:[["Yesterday I played football.","Hôm qua tôi chơi bóng đá."],["Today I am studying English.","Hôm nay tôi đang học tiếng Anh."],["Tomorrow I will go to the market.","Ngày mai tôi sẽ đi chợ."]],
+  ch:{type:"fut", q:"What will you do tomorrow?", vi:"Ngày mai em sẽ làm gì?", k:["i","will","going","tomorrow"], a:"Tomorrow I will go to the market with my mother.", need:"grammar"}}
+],
+"cut":[
+ {t:"Thêm lý do với “because”", s:"Nhắc lại câu mẫu. Trả lời 5 câu hỏi “Do you like …?” và câu nào cũng thêm “because …”.",
+  ex:[["I like English because it is useful.","Tôi thích tiếng Anh vì nó có ích."],["I get up early because I live far from school.","Tôi dậy sớm vì nhà xa trường."],["I like Sunday because I can sleep late.","Tôi thích Chủ nhật vì được ngủ muộn."]],
+  ch:{type:"like", q:"Do you like getting up early? Why?", vi:"Em có thích dậy sớm không? Vì sao?", k:["yes","no","like","because"], a:"Yes, I do, because the morning is fresh and cool.", need:"long"}},
+ {t:"Nối ý bằng and / but", s:"Nhắc lại câu mẫu. Tả 2 người thân, mỗi người nói 2 câu dài có “and” hoặc “but”.",
+  ex:[["My sister is kind and she always helps me.","Chị tôi tốt bụng và luôn giúp tôi."],["My friend is short but he plays basketball well.","Bạn tôi thấp nhưng chơi bóng rổ giỏi."],["I have one brother and two sisters.","Tôi có một anh trai và hai chị gái."]],
+  ch:{type:"pres", q:"Tell me about your best friend.", vi:"Kể về bạn thân của em.", k:["he","she","friend","is","and","but"], a:"My best friend is kind and she always helps me with maths.", need:"long"}},
+ {t:"Công thức 3 bước: Trả lời, Lý do, Ví dụ", s:"Nhắc lại 3 câu mẫu, đó là một câu trả lời hoàn chỉnh theo 3 bước. Dùng công thức này trả lời: môn em thích, thầy cô em quý, hoạt động em thích ở trường.",
+  ex:[["My favourite subject is science.","Môn tôi thích nhất là khoa học."],["Because I like finding out how things work.","Vì tôi thích tìm hiểu mọi thứ hoạt động thế nào."],["For example, last week we made a small water filter.","Ví dụ, tuần trước chúng tôi làm một bộ lọc nước nhỏ."]],
+  ch:{type:"like", q:"What is your favourite subject? Why?", vi:"Em thích môn nào nhất? Vì sao?", k:["subject","like","favourite","because","english","maths","science"], a:"My favourite subject is English because I can talk with tourists. For example, I can give directions.", need:"long"}},
+ {t:"Kể chuyện bằng First, Then, After that, Finally", s:"Nhắc lại câu mẫu. Kể lại một ngày Chủ nhật bằng 4 câu nối với nhau bằng First, Then, After that, Finally.",
+  ex:[["First, I got up early.","Đầu tiên, tôi dậy sớm."],["Then, I helped my father feed the pigs.","Sau đó, tôi giúp bố cho lợn ăn."],["After that, I went to the river with my friends.","Sau đó nữa, tôi ra sông với các bạn."]],
+  ch:{type:"past", q:"What did you do last Sunday? Tell me three things.", vi:"Chủ nhật vừa rồi em làm gì? Kể ba việc.", k:["first","then","went","played","helped","i"], a:"First, I cleaned my room. Then I helped my mother. Finally, I played football.", need:"long"}},
+ {t:"Dự định với “so” và “if”", s:"Nhắc lại câu mẫu. Nói 3 câu về ước mơ có “so”, và 2 câu có “If …, I will …”.",
+  ex:[["I want to be a nurse, so I study biology hard.","Tôi muốn làm y tá nên tôi học sinh học chăm chỉ."],["If I have time, I will learn to play the guitar.","Nếu có thời gian, tôi sẽ học chơi đàn ghi-ta."],["I will save money so I can buy a bike.","Tôi sẽ tiết kiệm tiền để mua xe đạp."]],
+  ch:{type:"like", q:"What do you want to be in the future? Why?", vi:"Sau này em muốn làm nghề gì? Vì sao?", k:["want","be","because","so","future"], a:"I want to be a nurse because I want to help sick people.", need:"long"}},
+ {t:"So sánh hai ý và nêu ý kiến", s:"Nhắc lại câu mẫu. So sánh làng em với Pleiku bằng 3 câu, rồi nói em thích nơi nào hơn và vì sao.",
+  ex:[["Pleiku is bigger than my village.","Pleiku lớn hơn làng tôi."],["Life in the village is quieter, but the city has more shops.","Cuộc sống ở làng yên tĩnh hơn, nhưng thành phố có nhiều cửa hàng hơn."],["I think the village is better because the air is fresh.","Tôi nghĩ ở làng tốt hơn vì không khí trong lành."]],
+  ch:{type:"opin", q:"Do you prefer the city or the countryside? Why?", vi:"Em thích thành phố hay nông thôn hơn? Vì sao?", k:["city","countryside","village","prefer","because","like"], a:"I prefer the countryside because it is quiet and the air is fresh.", need:"long"}},
+ {t:"Nói 1 phút không dừng", s:"Nhắc lại câu mẫu. Chọn một chủ đề trong tuần, nói liền 1 phút theo khung: In my opinion… First… Second… That is why… Lớp 10-12 có thể luyện thêm ở “Nói 1 phút”.",
+  ex:[["In my opinion, homework is useful.","Theo tôi, bài tập về nhà có ích."],["First, it helps us remember the lessons.","Thứ nhất, nó giúp chúng ta nhớ bài."],["That is why I do my homework every day.","Vì vậy ngày nào tôi cũng làm bài tập."]],
+  go:["hoc-moi-ngay.html#noi-1-phut","⏱️ Nói 1 phút"],
+  ch:{type:"opin", q:"Should students do homework every day? Give two reasons.", vi:"Học sinh có nên làm bài tập mỗi ngày không? Nêu hai lý do.", k:["should","homework","yes","no","because","first"], a:"Yes, they should. First, it helps them remember the lessons. Second, they learn to work hard.", need:"long"}}
+],
+"dich":[
+ {t:"“Có” chỉ nơi chốn: There is / There are", s:"Nhắc lại câu mẫu. Người Việt hay nói “My village have many tree”. Đúng là “There are many trees in my village”. Nói 5 câu “There is/are … in/near …” về nhà và làng em.",
+  ex:[["There are many trees in my village.","Làng tôi có nhiều cây."],["There is a river near my house.","Gần nhà tôi có một con sông."],["My village has a big market.","Làng tôi có một cái chợ lớn."]],
+  ch:{type:"pres", q:"What is there near your house?", vi:"Gần nhà em có gì?", k:["there","near","house","is","are","has"], a:"There is a small shop near my house.", need:"natural"}},
+ {t:"“Rất thích” là really like, không phải very like", s:"Nhắc lại câu mẫu. Nói 5 câu về những thứ em rất thích hoặc không thích lắm, dùng really like / like … very much / don't like … very much.",
+  ex:[["I really like football.","Tôi rất thích bóng đá."],["I like music very much.","Tôi rất thích âm nhạc."],["I don't like rainy days very much.","Tôi không thích ngày mưa lắm."]],
+  ch:{type:"like", q:"What do you really like doing?", vi:"Em rất thích làm gì?", k:["really","like","love","very","much","enjoy"], a:"I really like listening to music.", need:"natural"}},
+ {t:"Không đặt am / is / are trước động từ thường", s:"Nhắc lại câu mẫu. Tiếng Việt có “thì, là” nên em hay nói “I am agree”, “She is live”. Đọc to từng cặp sai/đúng rồi nói 5 câu đúng về gia đình em.",
+  ex:[["I agree with you.","Tôi đồng ý với bạn."],["She lives in Pleiku.","Cô ấy sống ở Pleiku."],["My parents work very hard.","Bố mẹ tôi làm việc rất vất vả."]],
+  ch:{type:"pres", q:"Where does your family live?", vi:"Gia đình em sống ở đâu?", k:["live","lives","in","family"], a:"My family lives in a small village in Gia Lai.", need:"natural"}},
+ {t:"Tính từ đứng trước danh từ", s:"Nhắc lại câu mẫu. Tiếng Việt nói “nhà to”, tiếng Anh nói “a big house”. Tả 5 đồ vật quanh em: a new bag, an old bike, a big window…",
+  ex:[["I live in a small wooden house.","Tôi sống trong một ngôi nhà gỗ nhỏ."],["We have a beautiful waterfall near our village.","Gần làng chúng tôi có một thác nước đẹp."],["This is my new school bag.","Đây là cặp sách mới của tôi."]],
+  ch:{type:"pres", q:"Can you describe your house?", vi:"Em tả ngôi nhà của em được không?", k:["house","big","small","wooden","new","old","there","has"], a:"I live in a small wooden house with a big garden.", need:"natural"}},
+ {t:"Câu “cứu nguy” nói nguyên cụm", s:"Nhắc lại câu mẫu cho đến khi nói trôi chảy. Khi bí, em dùng các câu này bằng tiếng Anh thay vì im lặng hoặc nói tiếng Việt.",
+  ex:[["Can you say that again, please?","Bạn nói lại được không?"],["How do you say “cái rổ” in English?","“Cái rổ” tiếng Anh nói thế nào?"],["Sorry, I don't understand.","Xin lỗi, tôi không hiểu."]],
+  ch:{type:"pres", q:"What do you say when you don't understand your teacher?", vi:"Em nói gì khi không hiểu lời thầy cô?", k:["again","please","sorry","repeat","understand","say"], a:"Sorry, can you say that again, please?", need:"natural"}},
+ {t:"“Nhiều”: many, much, a lot of", s:"Nhắc lại câu mẫu. Nói 5 câu về quê em có “a lot of” hoặc “many”. Nhớ danh từ đếm được thêm -s: many trees, a lot of tourists.",
+  ex:[["There are a lot of coffee farms in Gia Lai.","Gia Lai có rất nhiều trang trại cà phê."],["Many tourists visit Bien Ho Lake.","Nhiều du khách đến thăm Biển Hồ."],["I don't have much free time.","Tôi không có nhiều thời gian rảnh."]],
+  ch:{type:"pres", q:"What is Gia Lai famous for?", vi:"Gia Lai nổi tiếng về điều gì?", k:["famous","coffee","gia lai","waterfall","gong","lake","pepper"], a:"Gia Lai is famous for coffee and beautiful waterfalls.", need:"natural"}},
+ {t:"Nói ngay, không qua tiếng Việt", s:"Nhìn quanh em và nói ngay 5 câu bằng tiếng Anh về những gì em thấy. Không nghĩ câu tiếng Việt trước. Câu ngắn cũng được, miễn là nói liền.",
+  ex:[["I can see a window.","Tôi nhìn thấy một cửa sổ."],["The sky is blue today.","Hôm nay bầu trời xanh."],["My phone is on the table.","Điện thoại tôi ở trên bàn."]],
+  ch:{type:"can", q:"Look around you. What can you see?", vi:"Em nhìn quanh xem. Em thấy gì?", k:["see","there","can","is","are"], a:"I can see a window and a blue sky.", need:"natural"}}
+],
+"phan-xa":[
+ {t:"Câu “mua thời gian”", s:"Nhắc lại câu mẫu. Nhờ bạn hoặc tự hỏi 5 câu dễ; mỗi câu bắt đầu ngay bằng “Well, …” hoặc “Let me think…” rồi mới trả lời. Không im lặng quá 3 giây.",
+  ex:[["Well, let me think.","À, để tôi nghĩ đã."],["That's a good question.","Câu hỏi hay đấy."],["Hmm, I think it is blue.","Ừm, tôi nghĩ là màu xanh."]],
+  ch:{type:"like", q:"What is your favourite colour?", vi:"Em thích màu gì nhất?", k:["colour","color","blue","red","green","like","favourite","think"], a:"Well, I think my favourite colour is blue.", need:"fast"}},
+ {t:"Hỏi nhanh, đáp nhanh: Yes/No + 1 câu", s:"Nhắc lại câu mẫu. Hỏi đáp với bạn 10 câu “Do you …? / Can you …?”. Trả lời Yes/No rồi thêm 1 câu, trong vòng 5 giây.",
+  ex:[["Yes, I do. I play it every day.","Có. Ngày nào tôi cũng chơi."],["No, I don't. I prefer tea.","Không. Tôi thích trà hơn."],["Yes, I can. I can swim well.","Có. Tôi bơi giỏi."]],
+  ch:{type:"like", q:"Do you like rice?", vi:"Em có thích ăn cơm không?", k:["yes","no","do","like","rice"], a:"Yes, I do. I eat rice every day.", need:"fast"}},
+ {t:"Nói đuổi theo (shadowing)", s:"Mở một bài đối thoại với Tân. Nghe câu 🔊 và nói đuổi theo ngay, gần như cùng lúc, bắt chước cả tốc độ và ngữ điệu. Làm 2 lượt.",
+  ex:[["My school is quite big.","Trường tôi khá rộng."],["It has a big yard with many trees.","Trường có sân rộng với nhiều cây."],["We start class at seven o'clock.","Chúng tôi vào học lúc 7 giờ."]],
+  go:["index.html","💬 Chọn bài đối thoại"],
+  ch:{type:"pres", q:"Is your school big or small?", vi:"Trường em rộng hay nhỏ?", k:["big","small","school","is","it"], a:"My school is quite big. It has many trees.", need:"fast"}},
+ {t:"Nói điền chỗ trống thật nhanh", s:"Mở “Nói điền chỗ trống”, cố nói từ còn thiếu trước khi đếm đến 3. Sau đó tự hỏi 5 câu “Where did you …?” và trả lời ngay.",
+  ex:[["I went to school and then I went home.","Tôi đến trường rồi về nhà."],["I was at home last night.","Tối qua tôi ở nhà."],["We went to the river after lunch.","Chúng tôi ra sông sau bữa trưa."]],
+  go:["hoc-moi-ngay.html#dien-noi","🎙️ Nói điền chỗ trống"],
+  ch:{type:"past", q:"Where did you go yesterday?", vi:"Hôm qua em đã đi đâu?", k:["went","i","was","stayed","go"], a:"I went to school and then I went home.", need:"fast"}},
+ {t:"Trò chuyện với Tân", s:"Mở “Nói tự do với Tân”, trả lời ít nhất 3 câu. Bấm 🎤 ngay khi Tân hỏi xong, không gõ phím.",
+  ex:[["I will have dinner with my family.","Tôi sẽ ăn tối với gia đình."],["I am going to read a book.","Tôi sẽ đọc một cuốn sách."],["Maybe I will watch TV.","Có lẽ tôi sẽ xem ti vi."]],
+  go:["noi-tu-do.html","🗣️ Nói tự do với Tân"],
+  ch:{type:"fut", q:"What will you do after this lesson?", vi:"Học xong bài này em sẽ làm gì?", k:["will","going","i","have","help","play"], a:"I will have dinner with my family.", need:"fast"}},
+ {t:"Tự hỏi, tự đáp khi làm việc nhà", s:"Nhắc lại câu mẫu. Hôm nay khi quét nhà, rửa bát hay đi bộ, em tự hỏi “What am I doing?” và trả lời thành tiếng 10 lần.",
+  ex:[["What am I doing? I am washing the dishes.","Mình đang làm gì? Mình đang rửa bát."],["It is sunny and a bit hot today.","Hôm nay trời nắng và hơi nóng."],["I can hear the birds outside.","Tôi nghe tiếng chim bên ngoài."]],
+  ch:{type:"pres", q:"What is the weather like today?", vi:"Hôm nay thời tiết thế nào?", k:["sunny","rainy","hot","cold","cool","windy","cloudy","it"], a:"It is sunny and a bit hot today.", need:"fast"}},
+ {t:"Nhập vai ở Gia Lai", s:"Mở “Nhập vai ở Gia Lai”, chọn một cảnh (chợ phiên, hỏi đường…) và trả lời ngay mỗi lượt. Mục tiêu: không câu nào chờ quá 8 giây.",
+  ex:[["Excuse me, how much is this?","Xin lỗi, cái này bao nhiêu tiền?"],["Go straight and turn left.","Đi thẳng rồi rẽ trái."],["I learn English because I want to talk with tourists.","Tôi học tiếng Anh vì muốn nói chuyện với du khách."]],
+  go:["nhap-vai-gia-lai.html","🎭 Nhập vai ở Gia Lai"],
+  ch:{type:"like", q:"Why do you learn English?", vi:"Vì sao em học tiếng Anh?", k:["because","want","learn","english","talk","job"], a:"I learn English because I want to talk with tourists.", need:"fast"}}
+],
+"von-tu":[
+ {t:"Cụm từ một ngày của em", s:"Nhắc lại câu mẫu. Học nguyên cụm: get up, have breakfast, go to school, do my homework, go to bed. Kể một ngày của em, dùng ít nhất 4 cụm.",
+  ex:[["I get up at half past five.","Tôi dậy lúc 5 giờ rưỡi."],["I have breakfast with my family.","Tôi ăn sáng cùng gia đình."],["I go to bed at ten o'clock.","Tôi đi ngủ lúc 10 giờ."]],
+  ch:{type:"pres", q:"Tell me about your morning.", vi:"Kể về buổi sáng của em.", k:["get","have","go","i"], a:"I get up at half past five and have breakfast with my family.", need:"chunk", use:["get up","have breakfast","go to school","do my homework","go to bed","have lunch","brush my teeth"]}},
+ {t:"Cụm từ tả người", s:"Nhắc lại câu mẫu. Học cụm: kind and friendly, good at, interested in, looks like. Tả 2 người bạn, mỗi người dùng 2 cụm.",
+  ex:[["She is kind and friendly.","Cô ấy tốt bụng và thân thiện."],["He is good at drawing.","Cậu ấy vẽ giỏi."],["My sister looks like my mother.","Chị tôi trông giống mẹ."]],
+  ch:{type:"pres", q:"What is your best friend good at?", vi:"Bạn thân của em giỏi về gì?", k:["good","at","he","she","is"], a:"He is good at playing football and he is very friendly.", need:"chunk", use:["good at","interested in","kind","friendly","looks like","funny","hard-working"]}},
+ {t:"Cụm từ trường học", s:"Nhắc lại câu mẫu. Học cụm: take part in, work in groups, pay attention, make friends. Kể về hoạt động ở trường, dùng ít nhất 3 cụm.",
+  ex:[["I take part in the football club.","Tôi tham gia câu lạc bộ bóng đá."],["We often work in groups.","Chúng tôi thường làm việc nhóm."],["I pay attention in class.","Tôi chú ý trong giờ học."]],
+  ch:{type:"pres", q:"What activities do you take part in at school?", vi:"Ở trường em tham gia những hoạt động nào?", k:["take","part","club","play","join","i"], a:"I take part in the football club and the English club.", need:"chunk", use:["take part in","work in groups","pay attention","make friends","club","join"]}},
+ {t:"Cụm từ kể chuyện đã qua", s:"Nhắc lại câu mẫu. Học cụm: had a great time, went camping, visited my relatives, took photos. Kể về một ngày vui, dùng ít nhất 3 cụm.",
+  ex:[["We had a great time at the festival.","Chúng tôi đã rất vui ở lễ hội."],["I visited my relatives in Pleiku.","Tôi đi thăm họ hàng ở Pleiku."],["I took a lot of photos.","Tôi chụp rất nhiều ảnh."]],
+  ch:{type:"past", q:"Tell me about a happy day.", vi:"Kể về một ngày vui của em.", k:["had","went","visited","took","i"], a:"Last summer I had a great time with my cousins.", need:"chunk", use:["had a great time","had fun","went camping","visited","took photos","went fishing","went swimming"]}},
+ {t:"Cụm từ ước mơ", s:"Nhắc lại câu mẫu. Học cụm: in the future, would like to, work hard, help people. Nói 5 câu về ước mơ của em.",
+  ex:[["In the future, I would like to be a doctor.","Trong tương lai, tôi muốn làm bác sĩ."],["I will work hard to get good marks.","Tôi sẽ học chăm để được điểm tốt."],["I want to help people in my village.","Tôi muốn giúp đỡ người dân trong làng."]],
+  ch:{type:"like", q:"What would you like to do in the future?", vi:"Trong tương lai em muốn làm gì?", k:["would","like","want","future","be"], a:"In the future, I would like to be a doctor and help people.", need:"chunk", use:["in the future","would like to","work hard","help people","want to be","dream"]}},
+ {t:"Cụm từ quê hương", s:"Nhắc lại câu mẫu. Học cụm: be famous for, traditional festival, gong music, fresh air, coffee farm. Giới thiệu quê em cho một du khách bằng 5 câu.",
+  ex:[["My hometown is famous for gong music.","Quê tôi nổi tiếng với nhạc cồng chiêng."],["We have a traditional festival every year.","Hằng năm chúng tôi có một lễ hội truyền thống."],["The air is very fresh here.","Không khí ở đây rất trong lành."]],
+  ch:{type:"pres", q:"What is special about your hometown?", vi:"Quê em có gì đặc biệt?", k:["famous","festival","gong","coffee","fresh","beautiful"], a:"My hometown is famous for gong music and coffee farms.", need:"chunk", use:["famous for","traditional","festival","gong","fresh air","coffee","waterfall"]}},
+ {t:"Dùng lại các cụm của cả tuần", s:"Đọc lại câu mẫu của 6 ngày trước. Kể về tuần của em bằng 5 câu, dùng ít nhất 5 cụm khác nhau. Lưu cụm khó vào Sổ từ để ôn.",
+  ex:[["This week I got up early every day.","Tuần này ngày nào tôi cũng dậy sớm."],["I took part in a football match.","Tôi tham gia một trận bóng đá."],["I had a great time with my friends.","Tôi đã rất vui với các bạn."]],
+  go:["hoc-moi-ngay.html#so-tu","📒 Sổ từ"],
+  ch:{type:"past", q:"Tell me about your week.", vi:"Kể về tuần vừa qua của em.", k:["i","got","went","had","took","played"], a:"This week I got up early, took part in a football match and had a great time.", need:"chunk", use:["got up","had a great time","took part in","went to school","did my homework","had breakfast","good at","famous for"]}}
+],
+"phat-am":[
+ {t:"Âm cuối s, t, d (đừng nuốt âm)", s:"Nghe 🔊 câu mẫu, chú ý âm cuối. Đọc chậm, phát âm rõ phần cuối từ: books, cats, walked, lived. Đọc mỗi câu 5 lần, lần sau nhanh hơn lần trước.",
+  ex:[["I like books and cats.","Tôi thích sách và mèo."],["She walked to the market.","Cô ấy đi bộ ra chợ."],["My friend lives next to me.","Bạn tôi sống cạnh nhà tôi."]],
+  go:["hoc-moi-ngay.html#doc-to","🎤 Đọc to"],
+  ch:{q:"She likes cats and dogs.", vi:"Đọc to câu này, nhớ âm cuối s.", need:"read"}},
+ {t:"Trọng âm của từ", s:"Nghe 🔊 và nhấn mạnh âm chữ in hoa: TEAcher, STUdent, comPUter, toMORrow, BEAUtiful. Chạm vào từ để xem cách đọc và trọng âm.",
+  ex:[["My teacher is beautiful.","Cô giáo tôi xinh đẹp."],["I use a computer every day.","Ngày nào tôi cũng dùng máy tính."],["See you tomorrow.","Hẹn gặp lại ngày mai."]],
+  ch:{q:"I will use the computer tomorrow.", vi:"Đọc to, nhấn đúng trọng âm comPUter, toMORrow.", need:"read"}},
+ {t:"Âm th: think, three, this, mother", s:"Đặt đầu lưỡi giữa hai hàm răng rồi thổi hơi. Đọc chậm: think, three, thank, this, that, mother. Sau đó đọc câu mẫu 5 lần.",
+  ex:[["Thank you for this.","Cảm ơn bạn vì điều này."],["My mother and father think so.","Bố mẹ tôi nghĩ vậy."],["There are three things.","Có ba thứ."]],
+  ch:{q:"I think there are three of them.", vi:"Đọc to, chú ý âm th.", need:"read"}},
+ {t:"Âm sh và s", s:"Âm sh: môi tròn, đẩy hơi ra (she, shop, fish). Âm s: môi dẹt, như tiếng rắn (see, sell). Đọc từng cặp: see/she, sip/ship, sell/shell.",
+  ex:[["She sells fish at the market.","Cô ấy bán cá ở chợ."],["I wash my shirt every day.","Ngày nào tôi cũng giặt áo."],["Sit down and see the ship.","Ngồi xuống và nhìn con tàu."]],
+  ch:{q:"She washes her shoes on Sunday.", vi:"Đọc to, phân biệt sh và s.", need:"read"}},
+ {t:"Ngữ điệu câu hỏi", s:"Câu hỏi Yes/No: lên giọng ở cuối ↗. Câu hỏi Wh-: xuống giọng ↘. Nghe 🔊 và bắt chước ngữ điệu từng câu 3 lần.",
+  ex:[["Do you like music? ↗","Bạn có thích nhạc không?"],["Where do you live? ↘","Bạn sống ở đâu?"],["Are you ready? ↗","Bạn sẵn sàng chưa?"]],
+  ch:{q:"Do you want to play football with us?", vi:"Đọc to, lên giọng ở cuối câu.", need:"read"}},
+ {t:"Nối âm: get up, look at it, an apple", s:"Khi từ trước kết thúc bằng phụ âm và từ sau bắt đầu bằng nguyên âm, đọc nối: get up → “ge-tup”, look at it → “loo-ka-tit”. Đọc câu mẫu thật liền mạch.",
+  ex:[["Get up at eight.","Dậy lúc 8 giờ."],["Look at it.","Nhìn nó kìa."],["I have an orange.","Tôi có một quả cam."]],
+  ch:{q:"Can I have an apple, please?", vi:"Đọc to, nối âm “have an apple”.", need:"read"}},
+ {t:"Đọc to cả đoạn ngắn", s:"Mở “Đọc to”, đọc một đoạn và xem từ nào máy chưa nghe ra. Luyện lại riêng từ đó 5 lần rồi đọc cả đoạn một lần nữa.",
+  ex:[["My hometown is famous for coffee.","Quê tôi nổi tiếng về cà phê."],["People play gongs at the festival.","Mọi người đánh cồng chiêng ở lễ hội."],["Visitors love the fresh air here.","Du khách thích không khí trong lành ở đây."]],
+  go:["hoc-moi-ngay.html#doc-to","🎤 Đọc to"],
+  ch:{q:"My hometown is famous for coffee and gong music.", vi:"Đọc to cả câu thật rõ.", need:"read"}}
+]
+};
+
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const HMN = ()=>{ try{ return JSON.parse(localStorage.getItem("hmn-v1")||"{}"); }catch(e){ return {}; } };
+function saveHMN(fn){ try{ const S = HMN(); fn(S); localStorage.setItem("hmn-v1", JSON.stringify(S)); }catch(e){} }
+const dayNum = d=>Math.floor((d.getTime() - d.getTimezoneOffset()*60000)/86400000);
+const TODAY = dayNum(new Date());
+const ORDER = ["tu-roi","dong-tu","cut","dich","phan-xa","von-tu","phat-am"];
+const MIN = [3,9,9,9];   // khởi động + 3 khối = 30 phút
+
+/* ---------- giọng đọc (giọng của điện thoại, miễn phí) ---------- */
+const synth = window.speechSynthesis;
+let enV = null;
+function pickV(){ if(!synth) return; const en = synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); enV = en.find(v=>/en[-_](GB|US)/i.test(v.lang) && /google|samantha|daniel|libby|sonia|ryan/i.test(v.name)) || en[0] || null; }
+if(synth){ pickV(); synth.onvoiceschanged = pickV; }
+function say(t, done){
+  if(!synth){ done && done(); return; }
+  synth.cancel();
+  try{
+    const u = new SpeechSynthesisUtterance(t.replace(/[↗↘“”]/g,""));
+    if(enV) u.voice = enV; u.lang = enV ? enV.lang : "en-GB"; u.rate = 0.85; u.pitch = 1.1;
+    const tan = $("tan");
+    u.onstart = ()=>tan && tan.classList.add("talk");
+    let fired = false; const fin = ()=>{ if(fired) return; fired = true; tan && tan.classList.remove("talk"); done && done(); };
+    u.onend = u.onerror = fin;
+    setTimeout(fin, 1500 + t.length*110);  // phòng khi máy không báo đọc xong
+    synth.speak(u);
+  }catch(e){ done && done(); }
+}
+
+/* ---------- nhận giọng nói ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* listen(onText, onEnd): trả về hàm dừng. Ghi lại độ tin cậy của máy để ước tính độ rõ khi nói. */
+function listen(box, note, btn, onDone){
+  if(synth) synth.cancel();
+  let r, conf = [], stopped = false;
+  try{
+    r = new SR(); r.lang = "en-US"; r.interimResults = true; r.maxAlternatives = 1;
+    btn.classList.add("on"); note.textContent = "Tân đang nghe… Em nói tiếng Anh nhé.";
+    r.onresult = e=>{ let t = ""; for(let i=0;i<e.results.length;i++){ t += e.results[i][0].transcript; if(e.results[i].isFinal && e.results[i][0].confidence > 0) conf.push(e.results[i][0].confidence); } box.value = t; };
+    r.onerror = e=>{ note.textContent = /not-allowed|service-not-allowed/.test(e.error) ? "Micro đang bị chặn. Em gõ câu trả lời, hoặc cho phép dùng micro trong cài đặt trình duyệt." : e.error==="no-speech" ? "Tân chưa nghe thấy gì. Em bấm 🎤 và nói to hơn nhé." : "Micro gặp lỗi, em gõ câu trả lời nhé."; };
+    r.onend = ()=>{ btn.classList.remove("on"); if(stopped) return; stopped = true; const t = box.value.trim(); if(t) note.textContent = ""; onDone(t, conf); };
+    r.start();
+  }catch(e){ btn.classList.remove("on"); note.textContent = "Chưa mở được micro, em gõ câu trả lời nhé."; return ()=>{}; }
+  return ()=>{ stopped = true; try{ r.abort(); }catch(e){} btn.classList.remove("on"); };
+}
+
+/* ---------- phân tích một câu trả lời ---------- */
+const VI = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+const LINK = /\b(because|and|but|so|also|then|first|second|finally|for example|after that|if|when|although|however)\b/i;
+const VERB = "like|love|live|work|go|play|have|want|eat|watch|read|study|help|cook|do|get|need|enjoy|walk|teach|sing|draw|swim|wear|take|make";
+const CALQUE = [
+  [/\b(i|you|we|they|he|she) very (like|love|want|enjoy)\b/i, "“very like” là dịch từng chữ “rất thích”. Tiếng Anh nói “really like” hoặc “like … very much”."],
+  [/\b(am|is|are) (agree|like|love|live|lives|go|goes|want|wants|need|think|know|work|works|play|plays|have|has)\b/i, "Không đặt am/is/are trước động từ thường (dịch từ “thì/là”). Ví dụ: “I agree”, “She lives”, không nói “I am agree”."],
+  [/\bthere (have|has)\b/i, "“Có” chỉ nơi chốn dùng “There is / There are”, không dùng “there have”."],
+  [/\b(in|at) (my|the|our) [a-z]+ (have|has)\b/i, "“Ở … có …” tiếng Anh nói “There is/are … in …”, không nói “In my village have …”."],
+  [/\b(a|an|the|my|our|his|her) (house|school|tree|river|bag|book|village|town|garden|room|dog|cat) (big|small|beautiful|new|old|tall|nice|large)\b(?! (and|but))/i, "Tính từ đứng trước danh từ: “a big house”, không nói “a house big”."]
+];
+function extraGrammar(raw, q, notes){
+  const out = [], s = " " + raw.toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ") + " ";
+  const ing = s.match(/ (i|you|we|they|he|she) (usually |always |often |sometimes |never )?([a-z]{3,}ing) /);
+  if(ing && !/^(thing|nothing|something|anything|everything|king|morning|evening|spring|bring|sing|ring|swing|wing|building|ceiling|feeling)$/.test(ing[3]))
+    out.push(`Thiếu “am/is/are” trước động từ -ing, hoặc dùng động từ nguyên mẫu: “${ing[1]} ${ing[2]||""}${ing[3]}” → “${ing[1]} ${ing[2]||""}${ing[3].replace(/ing$/,"")}…”.`.replace(/\s+/g," "));
+  const th = s.match(new RegExp(" (he|she|my (?:friend|best friend|mother|father|mum|mom|dad|brother|sister|teacher|grandmother|grandfather)) (usually |always |often |sometimes |never )?(" + VERB + ") "));
+  if(th && !notes.some(n=>/s\/es|“s”|-s/.test(n))) out.push(`Chủ ngữ số ít “${th[1]}” thì động từ thêm s/es: “${th[3]}” → “${TanCham.third(th[3])}”.`);
+  return out;
+}
+function analyse(raw, q, extra){
+  const r = TanCham.check(raw, q, []);
+  const words = raw.trim().split(/\s+/).filter(Boolean);
+  const viWords = words.filter(w=>VI.test(w)).length;
+  const calques = CALQUE.filter(c=>c[0].test(raw)).map(c=>c[1]);
+  const extraG = r.status==="vi" ? [] : extraGrammar(raw, q, r.notes);
+  const subjNotes = r.notes.filter(n=>/chủ ngữ/.test(n));
+  const gramNotes = r.notes.filter(n=>!/chủ ngữ|tiếng Việt|ngắn quá|chưa trả lời đúng/.test(n)).concat(extraG);
+  return Object.assign({raw, r, n:words.length, viWords, calques, subjNotes, gramNotes,
+    link: LINK.test(raw), good: (r.status==="vi" || extraG.length || calques.length) ? q.a : (r.fixed || q.a)}, extra||{});
+}
+
+/* ---------- KIỂM TRA ---------- */
+let set = "A", qs = TEST.A, qi = 0, res = [], t0 = 0, tAct = 0, stopRec = null, usedMic = false, conf = [];
+function showView(v){ ["vIntro","vTest","vResult","vPlan"].forEach(id=>$(id).hidden = !v.includes(id)); }
+function startTest(which){
+  set = which; qs = TEST[which]; qi = 0; res = [];
+  showView(["vTest"]); $("testTitle").textContent = which==="A" ? "5 câu hỏi" : "Đo lại: 5 câu mới";
+  ask(); window.scrollTo({top:0, behavior:"smooth"});
+}
+function ask(){
+  const q = qs[qi]; usedMic = false; conf = []; tAct = 0;
+  $("prog").textContent = `Câu ${qi+1}/5`;
+  [...$("steps5").children].forEach((el,i)=>el.className = i<qi ? "on" : i===qi ? "now" : "");
+  $("bubble").innerHTML = `<span class="q">${esc(q.q)}<span class="lv">${q.lv}</span></span><span class="vi">${esc(q.vi)}</span>`;
+  $("fb").innerHTML = ""; $("nextRow").hidden = true; $("askArea").hidden = false; $("ans").value = ""; $("micNote").textContent = SR ? "" : "Máy này chưa nghe được giọng nói, em gõ câu trả lời nhé.";
+  t0 = Date.now(); say(q.q, ()=>{ t0 = Date.now(); });
+}
+function act(){ if(!tAct) tAct = Date.now(); }
+$("ans").addEventListener("input", act);
+$("again").onclick = ()=>say(qs[qi].q, ()=>{ if(!tAct) t0 = Date.now(); });
+$("mic").hidden = !SR;
+$("mic").onclick = ()=>{
+  if(stopRec){ stopRec(); stopRec = null; return; }
+  act(); usedMic = true;
+  stopRec = listen($("ans"), $("micNote"), $("mic"), (t, c)=>{ stopRec = null; conf = conf.concat(c); if(t) submit(t); });
+};
+function submit(raw){
+  raw = (raw||"").trim(); if(!raw){ $("ans").focus(); return; }
+  if(stopRec){ stopRec(); stopRec = null; }
+  const q = qs[qi];
+  const think = Math.max(0, ((tAct || Date.now()) - t0)/1000);
+  const a = analyse(raw, q, {think, mic: usedMic, conf: conf.length ? conf.reduce((x,y)=>x+y,0)/conf.length : null, skip:false});
+  res[qi] = a;
+  const st = a.r.status, notes = a.r.notes.concat(a.gramNotes.filter(n=>!a.r.notes.includes(n)), a.calques);
+  const ok = st==="ok" && !notes.length;
+  $("fb").innerHTML = `<div class="fb ${ok ? "ok" : st==="vi" ? "vi" : notes.length ? "fixed" : "short"}">
+    <span class="said">Em nói: “${esc(raw)}”</span>
+    <span class="note">${ok ? "✅ " + esc(a.r.praise || "Tốt lắm!") : "✏️ " + esc(notes.join(" ") || "Câu đúng hướng, em xem câu mẫu để nói hay hơn.")}</span>
+    <span class="good">${ok ? "Câu của em" : "Câu nên nói"}: <b>${esc(ok || st==="fixed" ? a.good : q.a)}</b></span></div>`;
+  $("askArea").hidden = true; $("nextRow").hidden = false; $("next").textContent = qi < 4 ? "Câu tiếp theo →" : "Xem kết quả →";
+}
+$("send").onclick = ()=>submit($("ans").value);
+$("ans").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); submit($("ans").value); } });
+$("skip").onclick = ()=>{
+  if(stopRec){ stopRec(); stopRec = null; }
+  const q = qs[qi];
+  res[qi] = {raw:"", skip:true, n:0, think:30, r:{status:"skip", notes:[]}, viWords:0, calques:[], subjNotes:[], gramNotes:[], link:false, good:q.a};
+  $("fb").innerHTML = `<div class="fb short"><span class="note">Không sao cả! Tân ghi lại để đưa vào kế hoạch. Câu này có thể nói:</span><span class="good"><b>${esc(q.a)}</b> <button class="sp" data-say="${esc(q.a)}" aria-label="Nghe">🔊</button></span></div>`;
+  $("askArea").hidden = true; $("nextRow").hidden = false; $("next").textContent = qi < 4 ? "Câu tiếp theo →" : "Xem kết quả →";
+};
+$("next").onclick = ()=>{ if(synth) synth.cancel(); qi++; if(qi < 5) ask(); else finishTest(); };
+document.addEventListener("click", e=>{ const b = e.target.closest("[data-say]"); if(b) say(b.dataset.say); });
+
+/* ---------- chấm điểm yếu ----------
+   Mỗi điểm yếu cộng điểm theo dấu hiệu trong 5 câu; lấy 3 điểm cao nhất. */
+function score(rs, qset){
+  const S = {"tu-roi":0,"dong-tu":0,"cut":0,"dich":0,"phan-xa":0,"von-tu":0,"phat-am":0}, ev = {};
+  const addEv = (k, x)=>{ if(x && !ev[k]) ev[k] = x; };
+  const all = [];
+  rs.forEach((a, i)=>{
+    const q = qset[i];
+    if(a.skip){ S["phan-xa"] += 2; S["von-tu"] += 2; if(i < 3) S["tu-roi"] += 1; return; }
+    all.push(...a.raw.toLowerCase().match(/[a-z']+/g) || []);
+    if(a.r.status==="short" || a.subjNotes.length || a.n <= 2){ S["tu-roi"] += 2; addEv("tu-roi", a); }
+    if(a.n < q.min) S["tu-roi"] += i < 3 ? 1 : 0;
+    if(a.gramNotes.length){ S["dong-tu"] += 1 + a.gramNotes.length; addEv("dong-tu", a); }
+    if(i >= 2){ if(!a.link){ S["cut"] += i >= 3 ? 2 : 1; addEv("cut", a); } if(a.n < q.min){ S["cut"] += 1; addEv("cut", a); } }
+    if(a.r.status==="vi"){ S["dich"] += 3; addEv("dich", a); }
+    if(a.viWords){ S["dich"] += 1; addEv("dich", a); }
+    if(a.calques.length){ S["dich"] += 2*a.calques.length; addEv("dich", a); }
+    if(a.think > 20){ S["phan-xa"] += 2; addEv("phan-xa", a); } else if(a.think > 10){ S["phan-xa"] += 1; addEv("phan-xa", a); }
+    if(a.r.status==="off" || /don'?t know|no idea/i.test(a.raw)){ S["von-tu"] += 2; addEv("von-tu", a); }
+    if(a.mic && a.conf != null && a.conf < 0.75){ S["phat-am"] += a.conf < 0.55 ? 2 : 1; addEv("phat-am", a); }
+  });
+  const uniq = new Set(all.filter(w=>w.length > 2)).size;
+  if(uniq < 20) S["von-tu"] += uniq < 10 ? 2 : 1;
+  const answered = rs.filter(a=>!a.skip).length;
+  // mức đạt từng câu → trình độ
+  const pass = rs.map((a,i)=>!a.skip && (a.r.status==="ok" || (a.r.status==="fixed" && a.r.notes.length <= 1)) && a.gramNotes.length <= 1 && !a.calques.length && a.n >= qset[i].min);
+  let lv = 0; pass.forEach(p=>{ if(p) lv++; });
+  const weak = ORDER.slice().sort((x,y)=>S[y]-S[x] || ORDER.indexOf(x)-ORDER.indexOf(y)).slice(0,3);
+  // em làm tốt hết: vẫn chọn 3 điểm để nói tự tin hơn
+  const strong = S[weak[0]] === 0;
+  return {S, ev, lv, pass, weak: strong ? ["cut","phan-xa","von-tu"] : weak, strong, uniq, answered};
+}
+const LEVEL = [
+  ["Mới bắt đầu","Em mới làm quen với nói tiếng Anh. Chỉ cần nói được câu ngắn đủ chủ ngữ và động từ là tiến bộ lớn rồi."],
+  ["Sơ cấp (khoảng A1)","Em nói được vài câu đơn giản về bản thân nhưng còn ngập ngừng."],
+  ["Sơ cấp (A1, khá)","Em trả lời được câu hỏi quen thuộc, cần chắc hơn về động từ và nói thành câu dài."],
+  ["Cơ bản (khoảng A2)","Em kể được chuyện đã qua và việc hằng ngày, cần kéo dài ý và nêu lý do."],
+  ["Cơ bản (A2, khá)","Em nói khá tốt; cần nói ý kiến dài hơn, có 2 lý do rõ ràng."],
+  ["Trung cấp (khoảng B1)","Em nói rõ ràng và có lý do. Hãy luyện nói tự nhiên, nhanh và dài hơn."]
+];
+
+/* ---------- lưu ---------- */
+function T7(){ return HMN().td7 || null; }
+function saveT7(fn){ saveHMN(S=>{ S.td7 = S.td7 || {}; fn(S.td7); }); }
+function slim(rs, qset){ return rs.map((a,i)=>({q:qset[i].q, raw:a.raw, skip:!!a.skip, good:a.good, notes:(a.r.notes||[]).concat(a.gramNotes||[], a.calques||[]).slice(0,3)})); }
+
+function finishTest(){
+  const sc = score(res, qs);
+  if(set==="A"){
+    saveT7(t=>{ t.v = 1; t.start = TODAY; t.lv = sc.lv; t.S = sc.S; t.weak = sc.weak; t.strong = sc.strong;
+      t.ev = {}; sc.weak.forEach(k=>{ const a = sc.ev[k]; if(a) t.ev[k] = {raw:a.raw, good:a.good, think:Math.round(a.think||0)}; });
+      t.ans = slim(res, qs); t.done = {}; t.chal = {}; t.re = null; });
+    saveHMN(S=>{ S.fixes = (S.fixes||[]).slice(-29); S.fixes.push({d:TODAY, src:"Kiểm tra trình độ nói", t: WEAK[sc.weak[0]].ten + ". " + WEAK[sc.weak[0]].sua, ex:"", ok:false}); });
+  } else {
+    saveT7(t=>{ t.re = {d:TODAY, lv:sc.lv, S:sc.S, ans:slim(res, qs)}; });
+  }
+  renderAll(); window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- KẾT QUẢ ---------- */
+function renderResult(t){
+  const L = LEVEL[t.lv];
+  const ev = k=>{ const e = (t.ev||{})[k]; if(!e) return "";
+    if(k==="phan-xa") return `<div class="ev">Em cần khoảng <b>${e.think} giây</b> mới bắt đầu trả lời “${esc(e.raw)}”. Mục tiêu: dưới 8 giây.</div>`;
+    return `<div class="ev">Em nói: “${esc(e.raw)}”<br>Nên nói: <b>${esc(e.good)}</b></div>`; };
+  $("vResult").innerHTML = `<p class="small muted">Trình độ nói ước tính · đạt ${t.lv}/5 câu</p>
+    <p class="big">${esc(L[0])}</p><p class="small" style="margin:0">${esc(L[1])}</p>
+    <h2 style="margin-top:6px">${t.strong ? "3 điểm cần nâng lên để nói tự tin hơn" : "3 điểm yếu chính khiến em thiếu tự tin khi nói"}</h2>
+    ${t.weak.map((k,i)=>`<div class="weak"><h3><span class="n">${i+1}</span>${WEAK[k].ico} ${esc(WEAK[k].ten)}</h3>
+      <span class="small">${esc(WEAK[k].vi)}</span>${ev(k)}<span class="small"><b>Cách sửa:</b> ${esc(WEAK[k].sua)}</span></div>`).join("")}
+    <details><summary>Xem lại 5 câu em đã trả lời</summary><ol class="sum small">${(t.ans||[]).map(a=>`<li>${esc(a.q)}<br><span class="muted">${a.skip ? "Em chưa nói được." : "Em: “" + esc(a.raw) + "”"}</span>${a.notes.length ? "<br>" + esc(a.notes[0]) : ""}<br>Câu nên nói: <b>${esc(a.good)}</b></li>`).join("")}</ol></details>
+    <div class="row"><button class="btn ghost" id="share">📤 Gửi kết quả cho thầy cô</button><button class="btn ghost" id="redo">🔁 Làm lại kiểm tra</button></div>`;
+  $("share").onclick = ()=>shareResult(t);
+  $("redo").onclick = ()=>{ if(confirm("Làm lại kiểm tra sẽ tạo kế hoạch 7 ngày mới. Em chắc chứ?")) startTest("A"); };
+}
+function shareResult(t){
+  const today = Math.min(7, TODAY - t.start + 1);
+  const doneDays = [1,2,3,4,5,6,7].filter(d=>dayDone(t, d)).length;
+  const txt = `Tiếng Anh 5 phút · Kiểm tra trình độ nói
+Trình độ ước tính: ${LEVEL[t.lv][0]} (đạt ${t.lv}/5 câu)
+3 điểm yếu: ${t.weak.map((k,i)=>`${i+1}) ${WEAK[k].ten}`).join("; ")}
+Kế hoạch 7 ngày: đang ở ngày ${today}, đã xong ${doneDays}/7 ngày.` + (t.re ? `\nĐo lại ngày 7: ${LEVEL[t.re.lv][0]} (đạt ${t.re.lv}/5 câu, trước là ${t.lv}/5).` : "");
+  if(navigator.share){ navigator.share({text: txt}).catch(()=>{}); return; }
+  toast(copyText(txt) ? "Đã chép kết quả. Em dán vào Zalo hoặc Telegram gửi thầy cô." : txt);
+}
+
+/* ---------- KẾ HOẠCH 7 NGÀY ---------- */
+function dayDone(t, d){ const b = (t.done||{})[d] || []; return [0,1,2,3].every(i=>b[i]) && !!(t.chal||{})[d]; }
+function renderPlan(t){
+  const today = Math.max(1, Math.min(7, TODAY - t.start + 1));
+  const n = [1,2,3,4,5,6,7].filter(d=>dayDone(t,d)).length;
+  let h = `<div class="row" style="justify-content:space-between"><h2>📅 Kế hoạch 7 ngày</h2><span class="prog">Xong ${n}/7 ngày</span></div>
+    <p class="small" style="margin:0">Mỗi ngày 30 phút: 3 phút khởi động, rồi 9 phút cho mỗi điểm yếu, cuối ngày là thử thách nói 3 câu. Cả tuần chỉ luyện <b>3 điểm yếu của em</b>, học theo câu và cụm từ, không học từ rời.</p>`;
+  for(let d = 1; d <= 7; d++){
+    const b = (t.done||{})[d] || [], cls = (d===today ? " today" : "") + (dayDone(t,d) ? " done" : "");
+    const warm = t.weak.map(k=>PLAN[k][d-1].ex[0]);
+    h += `<details class="day${cls}" data-d="${d}"${d===today ? " open" : ""}><summary><span class="dn">${dayDone(t,d) ? "✓" : d}</span><span class="tt">Ngày ${d}${d===today ? " · Hôm nay" : ""}<small>${esc(THEME[d-1])}</small></span></summary><div class="body">
+      <div class="blk"><div class="hd"><input type="checkbox" data-b="0" ${b[0] ? "checked" : ""} aria-label="Đã xong khởi động"><span><span class="min">3 phút</span><b>Khởi động: nghe và nhắc lại 3 câu</b></span></div>
+        <ul>${warm.map(e=>`<li><button class="sp" data-say="${esc(e[0])}" aria-label="Nghe">🔊</button><span>${esc(e[0])}<span class="vi">${esc(e[1])}</span></span></li>`).join("")}</ul></div>
+      ${t.weak.map((k,i)=>{ const p = PLAN[k][d-1]; return `<div class="blk"><div class="hd"><input type="checkbox" data-b="${i+1}" ${b[i+1] ? "checked" : ""} aria-label="Đã xong phần này"><span><span class="min">9 phút · ${WEAK[k].ico} ${esc(WEAK[k].ten)}</span><b>${esc(p.t)}</b></span></div>
+        <span class="small">${esc(p.s)}</span>
+        <ul>${p.ex.map(e=>`<li><button class="sp" data-say="${esc(e[0])}" aria-label="Nghe">🔊</button><span>${esc(e[0])}<span class="vi">${esc(e[1])}</span></span></li>`).join("")}</ul>
+        ${p.go ? `<a class="btn ghost" href="${esc(p.go[0])}" style="align-self:flex-start;min-height:38px;padding:6px 12px">${esc(p.go[1])}</a>` : ""}</div>`; }).join("")}
+      <div class="blk"><b>🎤 Thử thách cuối ngày: nói 3 câu</b><div class="chal" data-d="${d}"></div></div>
+      ${d===7 ? `<div class="blk"><b>📈 Đo lại trình độ</b><span class="small">Làm 5 câu hỏi mới (cũng từ dễ đến khó) để so với ngày đầu.</span>${t.re ? compareHTML(t) : ""}<button class="btn green" id="retest" style="align-self:flex-start">${t.re ? "Đo lại lần nữa" : "Làm 5 câu đo lại"}</button></div>` : ""}
+    </div></details>`;
+  }
+  $("vPlan").innerHTML = h;
+  $("vPlan").querySelectorAll("details.day").forEach(det=>{
+    const d = +det.dataset.d;
+    det.querySelectorAll("input[data-b]").forEach(cb=>cb.onchange = ()=>{ saveT7(x=>{ x.done = x.done || {}; const a = x.done[d] || [false,false,false,false]; a[+cb.dataset.b] = cb.checked; x.done[d] = a; }); });
+    renderChal(det.querySelector(".chal"), d, t);
+  });
+  const rt = $("retest"); if(rt) rt.onclick = ()=>startTest("B");
+}
+function compareHTML(t){
+  const row = k=>`<tr><td>${WEAK[k].ico} ${esc(WEAK[k].ten)}</td><td>${t.S[k]}</td><td>${t.re.S[k]}</td><td>${t.re.S[k] < t.S[k] ? "✅ Tiến bộ" : t.re.S[k] === t.S[k] ? (t.S[k] ? "Giữ nguyên" : "✅ Tốt") : "Cần luyện thêm"}</td></tr>`;
+  return `<table class="cmp"><tr><th></th><th>Ngày 1</th><th>Ngày 7</th><th></th></tr>
+    <tr><td><b>Số câu đạt</b></td><td>${t.lv}/5</td><td>${t.re.lv}/5</td><td>${t.re.lv > t.lv ? "✅ Tiến bộ" : t.re.lv === t.lv ? "Giữ nguyên" : "Cần luyện thêm"}</td></tr>
+    ${t.weak.map(row).join("")}</table><p class="small muted" style="margin:0">Số ở mỗi điểm yếu là số dấu hiệu lỗi Tân tìm thấy: càng nhỏ càng tốt.</p>`;
+}
+
+/* ---------- thử thách cuối ngày ---------- */
+function renderChal(box, d, t){
+  const items = t.weak.map(k=>({k, ch: PLAN[k][d-1].ch}));
+  const saved = (t.chal||{})[d];
+  const state = items.map(()=>null);
+  box.innerHTML = items.map((it,i)=>{ const c = it.ch, read = c.need==="read";
+    return `<div class="chq" data-i="${i}"><span><b>${i+1}.</b> ${read ? "Đọc to: " : ""}<b>${esc(c.q)}</b> <button class="sp" data-say="${esc(c.q)}" aria-label="Nghe">🔊</button><span class="vi small muted" style="display:block">${esc(c.vi)}${c.need==="fast" ? " · Bắt đầu nói trong 8 giây!" : ""}${c.need==="chunk" ? " · Dùng ít nhất 1 cụm: " + esc(c.use.slice(0,4).join(", ")) : ""}${c.need==="long" ? " · Nói ít nhất 10 từ, có because/and/but/first…" : ""}</span></span>
+      <div class="answer"><textarea placeholder="${read ? "Bấm 🎤 rồi đọc to câu trên" : "Bấm 🎤 để nói, hoặc gõ…"}" aria-label="Câu trả lời"></textarea>${SR ? `<button class="mic" aria-label="Bấm để nói">🎤</button>` : ""}</div>
+      <span class="small muted mn"></span>
+      <div class="row"><button class="btn green go" style="min-height:40px">Gửi</button>${c.need==="fast" ? `<span class="timer"></span>` : ""}</div><div class="res"></div></div>`; }).join("") +
+    `<p class="small muted chsum" style="margin:0">${saved ? "✅ Em đã hoàn thành thử thách ngày này. Có thể làm lại để luyện thêm." : "Làm đủ 3 câu để hoàn thành ngày."}</p>`;
+  box.querySelectorAll(".chq").forEach(el=>{
+    const i = +el.dataset.i, c = items[i].ch, ta = el.querySelector("textarea"), mic = el.querySelector(".mic"), mn = el.querySelector(".mn");
+    let start = 0, first = 0, timer = 0, stop = null, cf = [];
+    const begin = ()=>{ if(start) return; start = Date.now(); if(c.need==="fast"){ const tm = el.querySelector(".timer"); timer = setInterval(()=>{ const s = 8 - Math.floor((Date.now()-start)/1000); tm.textContent = first ? "" : s > 0 ? `⏱ ${s}` : "⏱ Nói đi em!"; }, 250); } };
+    el.querySelector("[data-say]").addEventListener("click", ()=>{ start = 0; first = 0; setTimeout(begin, 1200 + c.q.length*60); });
+    ta.addEventListener("focus", begin); ta.addEventListener("input", ()=>{ begin(); if(!first) first = Date.now(); });
+    if(mic) mic.onclick = ()=>{ if(stop){ stop(); stop = null; return; } begin(); if(!first) first = Date.now(); stop = listen(ta, mn, mic, (txt, k)=>{ stop = null; cf = k; if(txt) check(txt); }); };
+    const check = raw=>{
+      raw = raw.trim(); if(!raw) return; clearInterval(timer);
+      const v = judge(c, raw, first && start ? (first-start)/1000 : 0, cf);
+      el.querySelector(".res").innerHTML = `<div class="fb ${v.ok ? "ok" : "fixed"}"><span class="note">${v.ok ? "✅" : "✏️"} ${esc(v.msg)}</span>${v.good ? `<span class="good">Câu nên nói: <b>${esc(v.good)}</b> <button class="sp" data-say="${esc(v.good)}" aria-label="Nghe">🔊</button></span>` : ""}</div>`;
+      state[i] = true;
+      if(state.every(Boolean)){ saveT7(x=>{ x.chal = x.chal || {}; x.chal[d] = TODAY; }); box.querySelector(".chsum").textContent = "✅ Xong thử thách hôm nay! Tích các phần ở trên để hoàn thành ngày."; refreshHeadSoon(); }
+    };
+    el.querySelector(".go").onclick = ()=>check(ta.value);
+  });
+}
+let rhT = 0; function refreshHeadSoon(){ clearTimeout(rhT); rhT = setTimeout(()=>{ const t = T7(); if(!t) return; const n = [1,2,3,4,5,6,7].filter(d=>dayDone(t,d)).length; const p = $("vPlan").querySelector(".prog"); if(p) p.textContent = `Xong ${n}/7 ngày`; document.querySelectorAll("details.day").forEach(x=>{ const d = +x.dataset.d; x.classList.toggle("done", dayDone(t,d)); x.querySelector(".dn").textContent = dayDone(t,d) ? "✓" : d; }); }, 50); }
+document.addEventListener("change", e=>{ if(e.target.matches("input[data-b]")) refreshHeadSoon(); });
+
+function judge(c, raw, think, cf){
+  if(c.need==="read"){
+    const norm = s=>s.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+    const want = norm(c.q), got = norm(raw), miss = want.filter(w=>!got.includes(w));
+    const ok = miss.length <= Math.floor(want.length*0.15);
+    return {ok, msg: ok ? "Máy nghe rõ câu em đọc. Phát âm tốt!" : `Máy chưa nghe ra: “${miss.join("”, “")}”. Em nghe 🔊 rồi đọc lại chậm và rõ phần cuối từ.`, good: ok ? "" : c.q};
+  }
+  const a = analyse(raw, c, {think});
+  const errs = a.r.notes.concat(a.gramNotes.filter(n=>!a.r.notes.includes(n)), a.calques);
+  const good = a.r.status==="fixed" ? a.good : c.a;
+  if(a.r.status==="vi") return {ok:false, msg:"Em đang nói tiếng Việt. Thử nói bằng tiếng Anh nhé, câu ngắn cũng được.", good:c.a};
+  if(c.need==="sentence" && (a.r.status==="short" || a.subjNotes.length || a.n < 4)) return {ok:false, msg:"Em hãy nói thành câu đầy đủ: chủ ngữ + động từ + phần còn lại. " + (a.subjNotes[0]||""), good};
+  if(c.need==="grammar" && a.gramNotes.length) return {ok:false, msg:a.gramNotes.join(" "), good};
+  if(c.need==="natural" && a.calques.length) return {ok:false, msg:a.calques.join(" "), good};
+  if(c.need==="long" && (!a.link || a.n < 10)) return {ok:false, msg:`Câu của em có ${a.n} từ. Em nói dài hơn (ít nhất 10 từ) và nối ý bằng because, and, but, first, then…`, good:c.a};
+  if(c.need==="fast" && think > 8) return {ok:false, msg:`Em mất khoảng ${Math.round(think)} giây mới bắt đầu nói. Lần sau mở đầu ngay bằng “Well, …” để có thời gian nghĩ.`, good: errs.length ? good : ""};
+  if(c.need==="chunk" && !c.use.some(u=>raw.toLowerCase().includes(u))) return {ok:false, msg:`Em chưa dùng cụm nào của hôm nay. Thử dùng: ${c.use.slice(0,4).join(", ")}.`, good:c.a};
+  if(errs.length) return {ok:true, msg:"Đạt mục tiêu hôm nay! Nhỏ thôi: " + errs[0], good};
+  return {ok:true, msg: c.need==="fast" ? `Đạt! Em bắt đầu nói sau khoảng ${Math.max(1, Math.round(think))} giây.` : "Đạt mục tiêu hôm nay! Câu của em rất tốt.", good:""};
+}
+
+/* ---------- AI: câu lệnh của thầy ---------- */
+const PROMPT = `Hãy làm gia sư tiếng Anh 1 kèm 1 cho người Việt. Trước khi bắt đầu, hãy đặt cho tôi 5 câu hỏi ngắn bằng tiếng Anh, từ dễ đến khó, để đánh giá chính xác trình độ hiện tại.
+Sau khi tôi trả lời đầy đủ:
+1. Xác định 3 điểm yếu chính khiến tôi học mãi nhưng vẫn thiếu tự tin khi nói.
+2. Lập kế hoạch học trong 7 ngày, mỗi ngày 30 phút, tập trung khắc phục 3 điểm yếu đó. Tránh dạy dàn trải hoặc chỉ học các từ vựng riêng lẻ.`;
+$("promptBox").textContent = PROMPT;
+function copyText(t){
+  let ok = false;
+  try{ const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.top = "-1000px"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand("copy"); ta.remove(); }catch(e){}
+  try{ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).catch(()=>{}); ok = true; } }catch(e){}
+  return ok;
+}
+let toastT = 0;
+function toast(msg){ let el = document.querySelector(".toast"); if(!el){ el = document.createElement("div"); el.className = "toast"; el.setAttribute("role","status"); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>el.hidden = true, 6000); }
+function openAI(which){
+  const ok = copyText(PROMPT);
+  window.open(which==="gpt" ? "https://chatgpt.com/?q=" + encodeURIComponent(PROMPT) : "https://gemini.google.com/app", "_blank", "noopener");
+  toast(ok ? "Đã sao chép câu lệnh. Nếu ô chat trống, chạm giữ vào ô chat → Dán → Gửi." : "Chưa sao chép được. Em mở “Xem câu lệnh gửi cho AI”, chạm giữ để chọn rồi sao chép.");
+  saveHMN(S=>{ S.aiTalks = (S.aiTalks||0) + 1; });
+}
+$("goGemini").onclick = ()=>openAI("gemini");
+$("goGpt").onclick = ()=>openAI("gpt");
+$("copyAgain").onclick = ()=>toast(copyText(PROMPT) ? "Đã sao chép câu lệnh." : "Em chạm giữ vào câu lệnh để chọn rồi sao chép.");
+
+/* ---------- vẽ ---------- */
+function renderAll(){
+  const t = T7();
+  if(!t || !t.weak){ showView(["vIntro"]); return; }
+  showView(["vResult","vPlan"]); renderResult(t); renderPlan(t);
+}
+$("startTest").onclick = ()=>startTest("A");
+renderAll();
+})();
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))}</script>
+<script src="tra-tu.js" defer></script>
+</body>
+</html>
